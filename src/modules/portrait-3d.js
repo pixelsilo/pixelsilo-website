@@ -17,6 +17,8 @@
  *   data-pivot  metres from the camera to the point it circles [7]
  *   data-rise   metres the camera climbs either side [0.125]
  *   data-dolly  metres of dolly zoom either side [0.4]
+ *   data-smooth share of the gap to the scroll position closed each frame, 0 to 1;
+ *               lower is softer, 0 follows the scroll exactly [0]
  *   data-plate / data-person  image URLs [dist/portrait-3d/*.webp on jsDelivr]
  *
  * The layers are made by dev/portrait-3d/prep.py; the scene was tuned in
@@ -116,6 +118,7 @@ export default function (root) {
     return Number.isFinite(v) ? v : fb;
   };
   const ORBIT = (num('orbit', 1.5) * Math.PI) / 180, PIVOT = num('pivot', 7), RISE = num('rise', 0.125), DOLLY = num('dolly', 0.4);
+  const SMOOTH = Math.min(1, Math.max(0, num('smooth', 0)));     // 0 = follows scroll exactly
 
   // --- the original camera, rebuilt from the photo ---
   const fn = 0.5 / Math.tan((LENS * Math.PI) / 360);          // focal length in frame widths
@@ -252,10 +255,22 @@ export default function (root) {
   // Draw only when something asks: a scroll, a resize, or coming on screen. Lenis's scroll event
   // fires inside its frame, right after it moves the page, so drawing there keeps the canvas in
   // step with the page; anything else waits for the next frame, once.
+  // With data-smooth, the camera eases towards the scroll position instead of sitting on it, and
+  // keeps drawing (one frame at a time) until it arrives.
+  let shown = -1;
   function frame() {
     raf = 0;
     if (!plateTex || !visible) return;
     const p = Math.round(progress() * 2000) / 2000;
+    if (SMOOTH) {
+      if (shown < 0) shown = p;
+      shown += (p - shown) * SMOOTH;
+      if (Math.abs(p - shown) < 0.0005) shown = p; else request();
+      if (shown === last) return;
+      last = shown;
+      draw(shown);
+      return;
+    }
     if (p === last) return;
     last = p;
     draw(p);

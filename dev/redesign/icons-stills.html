@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: hero icons, design pass (stills)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0b0b0c; --paper: #f2f1ee; --orange: #ff5b1f; --line-d: #0000001f; --line: #ffffff1f;
+    --margin: 2rem; --gutter: 2rem; --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: #111113; font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b70; }
+  .k { display: inline-flex; align-items: center; gap: .625rem; }
+  .k::before { content: ""; width: .375rem; height: .375rem; background: var(--orange); }
+  .num { font-family: var(--mono); font-size: .75rem; color: #6b6b70; }
+  header { padding: 2rem var(--margin) 0; }
+  header h1 { font-weight: 370; font-size: 1.75rem; letter-spacing: -.03em; }
+  header p { color: #55555a; max-width: 44rem; margin-top: .5rem; }
+  section { padding-block: 4rem; }
+  section > .label { padding-inline: var(--margin); display: flex; margin-bottom: 2rem; }
+  .dark { background: var(--ink); color: var(--paper); }
+  .dark .label, .dark .num { color: #8a8a8e; }
+  .big .cell { border-top: 1px solid var(--line-d); padding-top: 1.25rem; }
+  .dark .big .cell { border-color: var(--line); }
+  .big .ic { width: 100%; max-width: 15rem; aspect-ratio: 1; display: block; margin: 2rem 0 1.5rem; }
+  .big h3 { font-weight: 400; font-size: 1.25rem; letter-spacing: -.02em; }
+  .big p { color: #55555a; font-size: .875rem; max-width: 18rem; margin-top: .35rem; }
+  .dark .big p { color: #a3a3a8; }
+  .facts { border-top: 1px solid var(--line-d); }
+  .fact { padding: 1.75rem 1.5rem 0 0; }
+  .fact .ic { width: 3.5rem; height: 3.5rem; display: block; margin: 1.25rem 0 1.25rem; }
+  .fact strong { display: block; font-weight: 400; font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: .5rem; }
+  .fact p { color: #55555a; font-size: .875rem; max-width: 16rem; }
+  @media (max-width: 47.9375rem) { .grid4 { grid-template-columns: 1fr 1fr; row-gap: 3rem; } }
+
+  /* ---- the icons: design ----
+     After Tubik's set: bold flat shapes with hard geometric edges, and inside each shape a second colour that melts in as
+     a soft, grainy blend, as if light from the neighbouring shape is spilling onto it. Brand palette only: ink, paper,
+     orange and its own tints (peach, amber, a deep burnt orange). Tokens flip on dark so the same drawing works on both. */
+  .ic { --k: #111113; --g: #b4b3ad; --o: #ff5b1f; --p: #ffc7a6; --y: #ffb040; --d: #cf3a06; --w: #ffffff; overflow: visible; }
+  .dark .ic { --k: #f2f1ee; --g: #5a5a62; --w: #0b0b0c; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <!-- the blend: a soft blob, its edge broken up by fine noise so it reads as sprayed grain rather than a smooth gradient -->
+  <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header>
+  <h1>Hero icons: design pass</h1>
+  <p>Stills only, no animation yet. Flat geometric shapes with soft grainy colour blends inside them, in the brand palette.</p>
+</header>
+
+<section class="dark">
+  <span class="label k">Large, on ink</span>
+  <div class="grid4 big">
+    <div class="cell"><span class="num">01</span><i data-ic="founder"></i><h3>Founder-led</h3></div>
+    <div class="cell"><span class="num">02</span><i data-ic="launch"></i><h3>Strategy to launch</h3></div>
+    <div class="cell"><span class="num">03</span><i data-ic="ai"></i><h3>AI-enabled</h3></div>
+    <div class="cell"><span class="num">04</span><i data-ic="after"></i><h3>After launch</h3></div>
+  </div>
+</section>
+
+<section>
+  <span class="label k">Large, on paper</span>
+  <div class="grid4 big">
+    <div class="cell"><span class="num">01</span><i data-ic="founder"></i><h3>Founder-led</h3><p>Two parts of the work, and the one circle that sits in the seam and holds them. Its colour spills onto both.</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="launch"></i><h3>Strategy to launch</h3><p>A base, a slope that heats up as it climbs, and a sun-coloured circle at the top.</p></div>
+    <div class="cell"><span class="num">03</span><i data-ic="ai"></i><h3>AI-enabled</h3><p>Four quarters; the sparkle is the space between them, with a single point at its centre.</p></div>
+    <div class="cell"><span class="num">04</span><i data-ic="after"></i><h3>After launch</h3><p>Three circles on one line, each larger and warmer than the last.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label k">In place: the hero's four points</span>
+  <div class="grid4 facts">
+    <div class="fact"><span class="num">01</span><i data-ic="founder"></i><strong>Founder-led</strong><p>You brief the person who designs and builds it.</p></div>
+    <div class="fact"><span class="num">02</span><i data-ic="launch"></i><strong>Strategy to launch</strong><p>Brand, website and imagery, all in one studio.</p></div>
+    <div class="fact"><span class="num">03</span><i data-ic="ai"></i><strong>AI-enabled</strong><p>Deeper research and faster rounds. The judgement stays with us.</p></div>
+    <div class="fact"><span class="num">04</span><i data-ic="after"></i><strong>After launch</strong><p>We keep working on the site with you, month by month.</p></div>
+  </div>
+</section>
+
+<script>
+  // Each icon is a list of shapes: an outline (d), a flat base colour, and the blobs of other colours that melt into it.
+  const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+  const ICONS = {
+    founder: { label: 'Founder-led', shapes: [
+      { n: 'blk',  d: 'M4 10h20v28H4z',            base: 'k', blobs: [[27, 24, 8, 'o'], [6, 36, 6, 'g']] },
+      { n: 'half', d: 'M28 10a14 14 0 0 1 0 28z',  base: 'p', blobs: [[27, 25, 9, 'o'], [40, 14, 6, 'w']] },
+      { n: 'one',  d: circ(26, 24, 7),             base: 'o', blobs: [[23, 21, 4.5, 'y'], [30, 28, 4, 'd']] },
+    ] },
+    launch: { label: 'Strategy to launch', shapes: [
+      { n: 'base', d: 'M4 34h40v8H4z',             base: 'k', blobs: [[42, 36, 8, 'g']] },
+      { n: 'ramp', d: 'M4 34H44V10Z',              base: 'o', blobs: [[12, 34, 11, 'p'], [44, 13, 7, 'd']] },
+      { n: 'ball', d: circ(37, 8, 5.5),            base: 'y', blobs: [[40, 11, 4, 'o'], [35, 5.5, 2.5, 'w']] },
+    ] },
+    ai: { label: 'AI-enabled', shapes: [
+      { n: 'q q1', d: 'M8 8h16a16 16 0 0 1-16 16z',    base: 'k', blobs: [[10, 10, 7, 'g']] },
+      { n: 'q q2', d: 'M40 8v16a16 16 0 0 1-16-16z',   base: 'o', blobs: [[39, 9, 8, 'y'], [30, 12, 4, 'd']] },
+      { n: 'q q3', d: 'M40 40h-16a16 16 0 0 1 16-16z', base: 'k', blobs: [[39, 39, 8, 'o']] },
+      { n: 'q q4', d: 'M8 40v-16a16 16 0 0 1 16 16z',  base: 'p', blobs: [[9, 39, 9, 'o'], [10, 28, 4, 'w']] },
+      { n: 'core', d: circ(24, 24, 3.2),               base: 'k', blobs: [] },
+    ] },
+    after: { label: 'After launch', shapes: [
+      { n: 'line', d: 'M2 42h44v1.5H2z',           base: 'k', blobs: [] },
+      { n: 'c c1', d: circ(8, 37, 5),              base: 'g', blobs: [[6, 35, 3.5, 'w']] },
+      { n: 'c c2', d: circ(20, 34, 8),             base: 'k', blobs: [[25, 38, 6, 'g']] },
+      { n: 'c c3', d: circ(34, 31, 11),            base: 'o', blobs: [[29, 25, 7, 'y'], [41, 38, 7, 'd']] },
+    ] },
+  };
+  let uid = 0;
+  const build = key => {
+    const { label, shapes } = ICONS[key];
+    const body = shapes.map(s => {
+      const id = `c${uid++}`;
+      const blobs = s.blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--${c})" filter="url(#melt)"/>`).join('');
+      return `<g class="${s.n}"><clipPath id="${id}"><path d="${s.d}"/></clipPath><g clip-path="url(#${id})"><path d="${s.d}" style="fill:var(--${s.base})"/>${blobs}</g></g>`;
+    }).join('');
+    return `<svg class="ic i-${key}" viewBox="0 0 48 48" role="img" aria-label="${label}">${body}</svg>`;
+  };
+  document.querySelectorAll('[data-ic]').forEach(i => { i.outerHTML = build(i.dataset.ic); });
+</script>
+</body>
+</html>

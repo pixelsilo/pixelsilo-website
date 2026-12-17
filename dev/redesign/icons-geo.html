@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: hero icons, geometric</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0b0b0c; --paper: #f2f1ee; --orange: #ff5b1f; --line-d: #0000001f; --line: #ffffff1f;
+    --margin: 2rem; --gutter: 2rem; --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: #111113; font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { padding: 2rem var(--margin); }
+  header h1 { font-weight: 370; font-size: 1.75rem; letter-spacing: -.03em; }
+  header p { color: #55555a; max-width: 46rem; margin-top: .5rem; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b70; }
+  .num { font-family: var(--mono); font-size: .75rem; color: #6b6b70; }
+  section { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line-d); }
+  section > .label { display: block; padding-inline: var(--margin); margin-bottom: 1.5rem; }
+  .dark { background: var(--ink); color: var(--paper); border: 0; }
+  .dark .label, .dark .num { color: #8a8a8e; }
+  .cell .ic { width: 100%; max-width: 12rem; aspect-ratio: 1; display: block; margin: 1.25rem 0; }
+  .cell h3 { font-weight: 400; font-size: 1.125rem; letter-spacing: -.02em; }
+  .small { display: flex; gap: 1.25rem; align-items: center; margin-top: 1rem; }
+  .small .ic { width: 3.5rem; height: 3.5rem; margin: 0; }
+  .small .ic.xs { width: 2.25rem; height: 2.25rem; }
+  .ic { --k: #111113; --g: #b4b3ad; --o: #ff5b1f; --p: #ffc7a6; --y: #ffb040; --d: #cf3a06; --w: #ffffff; overflow: visible; }
+  .dark .ic { --k: #f2f1ee; --g: #5a5a62; --w: #0b0b0c; }
+  @media (max-width: 47.9375rem) { .grid4 { grid-template-columns: 1fr 1fr; row-gap: 2.5rem; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header>
+  <h1>Hero icons: geometric</h1>
+  <p>The eight line concepts rebuilt as solid geometry, shaded like the last version: flat shapes with soft, grainy colour melting in from their neighbours. Shown on ink, on paper, and at hero and small sizes.</p>
+</header>
+
+<section class="dark">
+  <span class="label">On ink</span>
+  <div class="grid4 row-a"></div>
+  <div class="grid4 row-b" style="margin-top:2.5rem"></div>
+</section>
+
+<section>
+  <span class="label">On paper, with sizes</span>
+  <div class="grid4 row-a sizes"></div>
+  <div class="grid4 row-b sizes" style="margin-top:2.5rem"></div>
+</section>
+
+<script>
+  const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+  const ring = (cx, cy, r1, r2) => circ(cx, cy, r1) + circ(cx, cy, r2);           // even-odd: a ring
+  const star = (cx, cy, r, k = .18) => `M${cx} ${cy - r}Q${cx + r * k} ${cy - r * k} ${cx + r} ${cy}Q${cx + r * k} ${cy + r * k} ${cx} ${cy + r}Q${cx - r * k} ${cy + r * k} ${cx - r} ${cy}Q${cx - r * k} ${cy - r * k} ${cx} ${cy - r}Z`;
+  const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+
+  // shape: d (outline), base colour, blobs [x, y, r, colour] that melt in, optional even-odd rule
+  const ICONS = [
+    { row: 'a', n: '01 A', name: 'Direct line', shapes: [
+      { d: 'M20 11h10v14h-5v-9h-5z', base: 'o', blobs: [[30, 24, 6, 'y'], [20, 13, 4, 'd']] },
+      { d: rr(4, 6, 18, 14, 3) + 'M8 19v7l6-7z', base: 'k', blobs: [[22, 13, 7, 'o']] },
+      { d: rr(24, 24, 20, 18, 2), base: 'p', blobs: [[27, 24, 8, 'o'], [44, 42, 8, 'w']] },
+      { d: 'M24 29h20v2H24z', base: 'k', blobs: [] },
+    ] },
+    { row: 'a', n: '02 A', name: 'Plan to path', shapes: [
+      { d: 'M4 41h40v3H4z', base: 'k', blobs: [] },
+      { d: rr(6, 34, 5, 5, 1), base: 'g', blobs: [] },
+      { d: rr(13, 28, 5, 5, 1), base: 'g', blobs: [[18, 28, 4, 'p']] },
+      { d: rr(20, 22, 5, 5, 1), base: 'p', blobs: [[25, 22, 4, 'o']] },
+      { d: 'M27 41L41 16v25z', base: 'o', blobs: [[30, 41, 9, 'p'], [41, 18, 6, 'd']] },
+      { d: 'M40 4h2v14h-2z', base: 'k', blobs: [] },
+      { d: 'M42 4l7 4-7 4z', base: 'o', blobs: [[42, 5, 3, 'y']] },
+    ] },
+    { row: 'a', n: '03 A', name: 'Guided', shapes: [
+      { d: star(19, 19, 14), base: 'k', blobs: [[30, 28, 9, 'o'], [8, 8, 6, 'g']] },
+      { d: star(38, 9, 6), base: 'p', blobs: [[34, 14, 4, 'o']] },
+      { d: 'M27 27l17 6.5-7.5 2.5-2.5 7.5z', base: 'o', blobs: [[27, 27, 6, 'y'], [36, 40, 5, 'd']] },
+    ] },
+    { row: 'a', n: '04 B', name: 'Month by month', shapes: [
+      { d: rr(4, 8, 40, 36, 3), base: 'k', blobs: [[44, 44, 10, 'g']] },
+      { d: 'M4 11a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v5H4z', base: 'o', blobs: [[6, 8, 7, 'y'], [44, 16, 6, 'd']] },
+      { d: 'M12 4h3v8h-3zM33 4h3v8h-3z', base: 'k', blobs: [] },
+      { d: rr(10, 32, 6, 8, 1), base: 'g', blobs: [] },
+      { d: rr(19, 26, 6, 14, 1), base: 'p', blobs: [[22, 26, 5, 'o']] },
+      { d: rr(28, 20, 6, 20, 1), base: 'o', blobs: [[31, 20, 5, 'y'], [34, 40, 5, 'd']] },
+    ] },
+    { row: 'b', n: '01 B', name: 'Signed', shapes: [
+      { d: rr(4, 4, 40, 28, 3), base: 'k', blobs: [[44, 32, 10, 'g']] },
+      { d: 'M4 7a3 3 0 0 1 3-3h34a3 3 0 0 1 3 3v4H4z', base: 'g', blobs: [[30, 11, 8, 'w']] },
+      { d: 'M6 42a5 5 0 0 1 10 0h-3a2 2 0 0 0-4 0zM16 42a5 5 0 0 0 10 0h-3a2 2 0 0 1-4 0zM26 42a5 5 0 0 1 10 0h-3a2 2 0 0 0-4 0z', base: 'o', blobs: [[10, 38, 5, 'y'], [31, 40, 5, 'd']] },
+      { d: 'M36 41h8v2h-8z', base: 'o', blobs: [] },
+    ] },
+    { row: 'b', n: '02 B', name: 'Wireframe to page', shapes: [
+      { d: rr(2, 10, 18, 28, 2), base: 'g', blobs: [[20, 24, 7, 'w']] },
+      { d: 'M6 15h10v2H6zM6 20h7v2H6zM6 31h10v2H6z', base: 'k', blobs: [] },
+      { d: 'M21 20l6 4-6 4z', base: 'o', blobs: [] },
+      { d: rr(28, 10, 18, 28, 2), base: 'k', blobs: [[46, 38, 9, 'g']] },
+      { d: rr(32, 25, 10, 8, 1), base: 'o', blobs: [[33, 25, 5, 'y']] },
+      { d: 'M32 15h10v2H32zM32 20h7v2H32z', base: 'p', blobs: [] },
+    ] },
+    { row: 'b', n: '03 B', name: 'Deeper', shapes: [
+      { d: 'M29 31l3-3 13 13-3 3z', base: 'k', blobs: [[44, 44, 6, 'g']] },
+      { d: ring(19, 19, 15, 11), rule: 'evenodd', base: 'k', blobs: [[30, 30, 7, 'g']] },
+      { d: circ(19, 19, 11), base: 'p', blobs: [[13, 13, 7, 'w'], [25, 25, 6, 'o']] },
+      { d: star(19, 19, 8), base: 'o', blobs: [[16, 15, 4, 'y'], [23, 23, 4, 'd']] },
+    ] },
+    { row: 'b', n: '04 A', name: 'In orbit', shapes: [
+      { d: circ(24, 24, 10), base: 'p', blobs: [[30, 28, 8, 'o'], [18, 18, 6, 'w']] },
+      { d: 'M2 30c0-7 10-13 22-13s22 6 22 13-10 7-22 7S2 37 2 30zM5 30c0 3 9 4 19 4s19-1 19-4-8-10-19-10S5 25 5 30z', rule: 'evenodd', base: 'k', blobs: [[44, 30, 7, 'g']] },
+      { d: circ(41, 20, 4), base: 'o', blobs: [[39, 18, 2.5, 'y'], [43, 22, 2.5, 'd']] },
+    ] },
+  ];
+  let uid = 0;
+  const build = ic => {
+    const body = ic.shapes.map(s => {
+      const id = `c${uid++}`, rule = s.rule ? ` fill-rule="${s.rule}" clip-rule="${s.rule}"` : '';
+      const blobs = s.blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--${c})" filter="url(#melt)"/>`).join('');
+      return `<clipPath id="${id}"><path d="${s.d}"${rule}/></clipPath><g clip-path="url(#${id})"><path d="${s.d}"${rule} style="fill:var(--${s.base})"/>${blobs}</g>`;
+    }).join('');
+    return `<svg class="ic" viewBox="0 0 48 48" role="img" aria-label="${ic.name}">${body}</svg>`;
+  };
+  document.querySelectorAll('.grid4').forEach(row => {
+    const r = row.classList.contains('row-a') ? 'a' : 'b', sizes = row.classList.contains('sizes');
+    row.innerHTML = ICONS.filter(i => i.row === r).map(i => `<div class="cell"><span class="num">${i.n}</span>${build(i)}<h3>${i.name}</h3>` +
+      (sizes ? `<div class="small">${build(i)}${build(i).replace('class="ic"', 'class="ic xs"')}</div>` : '') + `</div>`).join('');
+  });
+</script>
+</body>
+</html>

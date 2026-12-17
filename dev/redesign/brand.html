@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: evolved brand style (draft 1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  /* ── tokens: these become the foundation of the new site ── */
+  :root {
+    --ink-950: #0b0b0c;  --ink-900: #111113;  --ink-800: #17171a;
+    --paper: #f2f1ee;    --grey-300: #cfcfd1; --grey-500: #8a8a8e;  --grey-800: #3a3a3f;
+    --orange: #ff5b1f;
+    --line: #ffffff1a;   --line-strong: #f2f1ee4d;
+
+    --sans: Geist, Arial, sans-serif;
+    --mono: "Geist Mono", ui-monospace, monospace;
+
+    --display: clamp(3.5rem, 7vw, 6.5rem);
+    --heading: clamp(2.25rem, 4vw, 3.5rem);
+    --title: 1.375rem;
+    --lead: 1.1875rem;
+    --body: 1rem;
+    --label: .75rem;
+
+    --margin: 2.5rem;
+    --section: 10rem;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --slow: .9s;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--ink-950); color: var(--paper); font: 400 var(--body)/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 82rem; margin: 0 auto; padding-inline: var(--margin); }
+  .muted { color: var(--grey-500); }
+  .label { font-size: var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--grey-500); line-height: 1.3; }
+  .num { font-family: var(--mono); font-size: var(--label); color: var(--grey-500); letter-spacing: .04em; }
+  h1 { font-weight: 400; font-size: var(--display); line-height: .98; letter-spacing: -.035em; }
+  h2 { font-weight: 400; font-size: var(--heading); line-height: 1.05; letter-spacing: -.025em; }
+  h3 { font-weight: 400; font-size: var(--title); line-height: 1.25; letter-spacing: -.01em; }
+  .lead { font-size: var(--lead); line-height: 1.5; color: var(--grey-300); max-width: 34rem; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding-block: 2rem; }
+  header svg { width: 4.25rem; }
+  .intro { padding-block: 8rem 6rem; }
+  .intro .lead { margin-top: 2rem; }
+
+  /* a chapter: label row on a hairline, content on the 4-column grid, flush left */
+  .chapter { border-top: 1px solid var(--line); padding-block: 2rem var(--section); }
+  .chapter > .head { display: grid; grid-template-columns: repeat(4, 1fr); margin-bottom: 5rem; }
+  .chapter > .head .label { grid-column: 2 / 4; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .grid > * { padding-right: 2.5rem; }
+  .rule { grid-column: 1 / -1; margin-top: 4rem; max-width: 44rem; padding: 0; }
+  .rule p + p { margin-top: .75rem; }
+  .rule b { font-weight: 500; }
+
+  /* colour */
+  .swatch { height: 9rem; border: 1px solid var(--line); display: flex; align-items: end; padding: .75rem; }
+  .swatch + p { margin-top: .75rem; }
+  .swatches { gap: 0; }
+  .swatches > div { padding-right: 1.25rem; }
+
+  /* type specimen */
+  .spec { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 3fr; align-items: baseline; padding: 2rem 0; border-top: 1px solid var(--line); }
+
+  /* now / evolved */
+  .pair { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
+  .pair > div { padding: 2.5rem; min-height: 14rem; }
+  .pair > div + div { border-left: 1px solid var(--line); }
+  .pair .tag { display: block; margin-bottom: 2.5rem; }
+  .old-label { font: 400 .6875rem var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--orange); }
+  .old-h { font-weight: 500; font-size: 3.25rem; line-height: .95; letter-spacing: -.045em; margin-top: 1rem; }
+  .new-row { display: flex; gap: 2rem; align-items: baseline; }
+  .new-h { font-size: 2.75rem; line-height: 1.05; letter-spacing: -.025em; margin-top: 1rem; }
+
+  /* grid demo */
+  .cols { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); height: 20rem; border-block: 1px solid var(--line); }
+  .cols > div { border-left: 1px solid var(--line); padding: 1.25rem 1.25rem 0 0; }
+  .cols > div:first-child { border-left: 0; }
+  .cols .fill { grid-column: span 2; }
+
+  /* imagery */
+  .plates { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .plate { background: var(--ink-950); aspect-ratio: 4 / 5; display: grid; place-items: center; position: relative; }
+  .plate .label { position: absolute; left: 1rem; bottom: 1rem; }
+  .f1 { width: 34%; height: 64%; border-radius: 50% 50% 48% 52% / 30% 30% 70% 70%;
+    background: radial-gradient(120% 90% at 30% 20%, #e9e7e1 0%, #8d8c88 28%, #2a2a2c 62%, #0b0b0c 100%); }
+  .f2 { width: 30%; height: 62%; border-radius: .25rem;
+    background: linear-gradient(105deg, #d9d7d1 0%, #77767a 22%, #26262a 55%, #0d0d0e 100%); }
+  .f3 { width: 48%; aspect-ratio: 1; border-radius: 50%;
+    background: radial-gradient(90% 90% at 32% 26%, #efede7 0%, #9a9894 24%, #2c2c2f 60%, #0b0b0c 100%); position: relative; }
+  .f3::after { content: ""; position: absolute; inset: 49.6% -18% auto; height: 1px; background: var(--orange); }
+  .work { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2.5rem; padding: 0; }
+  .work figure { margin: 0; }
+  .work .pic { aspect-ratio: 16 / 10; overflow: hidden; }
+  .work img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .work .graded img { filter: grayscale(.4) contrast(1.04) brightness(.94); }
+  .work figcaption { margin-top: .75rem; }
+
+  /* motion */
+  .motion { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
+  .motion > div { padding: 2.5rem; min-height: 14rem; }
+  .motion > div + div { border-left: 1px solid var(--line); }
+  .reveal { opacity: 0; transform: translateY(1rem); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+  .reveal.is-in { opacity: 1; transform: none; }
+  button.replay { font: inherit; color: var(--paper); background: none; border: 0; border-bottom: 1px solid var(--line-strong); padding: 0 0 .15rem; cursor: pointer; margin-top: 2rem; }
+  @media (prefers-reduced-motion: reduce) { .reveal { transition: none; } }
+
+  .orange { color: var(--orange); }
+  a.link { color: inherit; text-decoration: none; border-bottom: 1px solid var(--orange); padding-bottom: .15rem; }
+  footer { border-top: 1px solid var(--line); padding-block: 2rem 5rem; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header><svg viewBox="0 0 162 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M83.6192 72.066C83.6195 66.0019 86.0285 60.1862 90.3165 55.8983C94.6044 51.6103 100.42 49.2013 106.484 49.201C112.548 49.2013 118.364 51.6103 122.652 55.8983C126.94 60.1862 129.349 66.0019 129.349 72.066C129.349 78.1302 126.94 83.946 122.652 88.234C118.364 92.522 112.548 94.931 106.484 94.931C100.42 94.931 94.6042 92.522 90.3162 88.234C86.0282 83.946 83.6192 78.1302 83.6192 72.066ZM92.4252 72.066C92.4252 75.7947 93.9064 79.3706 96.543 82.0072C99.1795 84.6438 102.756 86.125 106.484 86.125C108.331 86.1251 110.159 85.7616 111.865 85.0551C113.57 84.3486 115.12 83.3131 116.426 82.0076C117.732 80.7021 118.767 79.1522 119.474 77.4464C120.181 75.7406 120.544 73.9123 120.544 72.066C120.544 68.3371 119.063 64.7608 116.426 62.1241C113.789 59.4873 110.213 58.006 106.484 58.006C104.638 58.0058 102.809 58.3695 101.103 59.0761C99.3973 59.7827 97.8473 60.8184 96.5416 62.1241C95.236 63.4299 94.2004 64.98 93.4939 66.686C92.7874 68.392 92.4239 70.2205 92.4242 72.067L92.4252 72.066ZM10.8352 94.059C8.7861 93.5471 6.85755 92.6375 5.15918 91.382C3.5832 90.1961 2.30285 88.6618 1.41818 86.899C0.474075 84.9375 -0.0108565 82.7868 0.000184388 80.61H8.64319C8.65075 81.6248 8.89701 82.6235 9.36206 83.5255C9.82712 84.4274 10.4979 85.2073 11.3202 85.802C13.3428 87.1652 15.7545 87.8322 18.1902 87.702C20.3588 87.8383 22.5149 87.2852 24.3502 86.122C25.0547 85.6133 25.6213 84.937 25.9986 84.1542C26.3759 83.3715 26.5521 82.507 26.5112 81.639C26.5198 81.0459 26.4212 80.4561 26.2202 79.898C25.9965 79.3393 25.6431 78.842 25.1892 78.447C24.5848 77.9281 23.898 77.5138 23.1572 77.221C22.0919 76.793 20.9914 76.4584 19.8682 76.221C17.2015 75.621 14.9549 75.0943 13.1282 74.641C11.4118 74.2286 9.73786 73.6565 8.12819 72.932C6.03353 72.0745 4.19903 70.6851 2.80618 68.901C1.50084 66.9752 0.855857 64.6778 0.968187 62.354C0.946541 60.5344 1.27482 58.7276 1.93518 57.032C2.5703 55.4322 3.57623 54.0061 4.87018 52.871C6.30142 51.6429 7.96903 50.721 9.77019 50.162C11.9946 49.4783 14.3135 49.152 16.6402 49.195C19.0875 49.1573 21.5254 49.5056 23.8642 50.227C25.8137 50.8286 27.623 51.8147 29.1852 53.127C30.6087 54.3537 31.7524 55.8715 32.5392 57.578C33.3496 59.3644 33.7989 61.2934 33.8612 63.254H25.3472C25.3132 62.3159 25.0833 61.3953 24.6722 60.5514C24.2611 59.7075 23.6779 58.959 22.9602 58.354C21.5835 57.28 19.5412 56.7427 16.8332 56.742C14.8353 56.6113 12.8421 57.0592 11.0922 58.032C10.4704 58.4314 9.96444 58.9871 9.62486 59.6434C9.28528 60.2997 9.12401 61.0338 9.15718 61.772C9.13423 62.4008 9.2595 63.0263 9.52284 63.5978C9.78619 64.1693 10.1802 64.6709 10.6732 65.062C12.2202 66.1123 13.965 66.8364 15.8012 67.19C18.2518 67.79 20.5852 68.3813 22.8012 68.964C24.7571 69.4548 26.6671 70.1129 28.5102 70.931C29.4326 71.3485 30.3173 71.845 31.1542 72.415C31.9745 72.9785 32.6939 73.6763 33.2822 74.479C33.9146 75.3592 34.3943 76.3395 34.7012 77.379C35.0665 78.658 35.2404 79.984 35.2172 81.314C35.2735 83.4155 34.8429 85.5015 33.9592 87.409C33.1397 89.0859 31.9219 90.5365 30.4122 91.634C28.7814 92.8004 26.9422 93.6435 24.9942 94.118C22.7472 94.6746 20.439 94.9454 18.1242 94.924C15.6674 94.9519 13.2174 94.6615 10.8352 94.06V94.059ZM53.4352 93.446V50.619H62.4012V85.638H83.6212V93.438L53.4352 93.446ZM39.0882 93.446V0.00198364H48.0532V93.447L39.0882 93.446ZM130.677 42.829V0.00198364H139.643V35.025H160.863V42.825L130.677 42.829ZM94.2992 42.829V0.00198364H125.776V7.48499H103.005V16.643H123.967V24.19H103.005V35.22H126.805V42.831L94.2992 42.829ZM79.2712 42.829L71.0792 28.123L62.4362 42.829H51.9872L65.8542 20.963L52.7612 0H63.3392L71.0792 13.868L78.8792 0H89.2672L76.2382 20.578L90.1672 42.831L79.2712 42.829ZM2.58019 42.829V0.00198364H21.4802C23.4245 -0.0288227 25.355 0.333094 27.1562 1.06601C28.7866 1.74474 30.2581 2.75511 31.4772 4.03299C32.6849 5.3081 33.6278 6.81008 34.2512 8.452C34.9062 10.1826 35.2345 12.0197 35.2192 13.87C35.2365 15.7101 34.9081 17.5371 34.2512 19.256C33.641 20.8567 32.6951 22.3083 31.4772 23.513C30.2377 24.7184 28.7682 25.6618 27.1562 26.287C25.3449 26.9778 23.4185 27.3172 21.4802 27.287H11.5472V42.832L2.58019 42.829ZM11.5462 19.996H20.0602C22.6402 19.996 24.5002 19.4047 25.6402 18.222C26.2165 17.6048 26.6643 16.8793 26.9577 16.0876C27.2511 15.2958 27.3842 14.4536 27.3492 13.61C27.3782 12.7913 27.2419 11.9751 26.9482 11.2104C26.6546 10.4456 26.2097 9.74788 25.6402 9.159C24.5002 7.99766 22.6402 7.41733 20.0602 7.418H11.5462V19.996Z" fill="currentColor"/><path d="M144.234 80.38V63.752H160.861V80.381L144.234 80.38Z" style="fill:var(--_theme---accent)"/></svg><span class="label">Brand style · Draft 1</span></header>
+
+  <div class="intro">
+    <h1>Quieter,<br>and more exact.</h1>
+    <p class="lead">The same studio, with the volume turned down. Same logo, same orange, same black. Less decoration, more space, and one idea on screen at a time.</p>
+  </div>
+
+  <!-- 01 -->
+  <section class="chapter">
+    <div class="head"><span class="num">01</span><span class="label">Colour</span></div>
+    <div class="grid swatches">
+      <div><div class="swatch" style="background:var(--ink-950)"></div><p>Ink</p><p class="num">#0B0B0C</p></div>
+      <div><div class="swatch" style="background:var(--paper)"></div><p>Paper</p><p class="num">#F2F1EE</p></div>
+      <div><div class="swatch" style="background:var(--grey-500)"></div><p>Grey</p><p class="num">#8A8A8E</p></div>
+      <div><div class="swatch" style="background:var(--orange)"></div><p>Orange</p><p class="num">#FF5B1F</p></div>
+      <div class="rule">
+        <p><b>Nothing changes in the palette. What changes is how much orange there is.</b></p>
+        <p class="muted">Today every small label is orange, so it's on screen dozens of times. Evolved: orange appears once per screen at most. It marks the one thing to act on, <a class="link">like this link</a>, or a single line in an image. Labels go grey.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section class="chapter">
+    <div class="head"><span class="num">02</span><span class="label">Type</span></div>
+    <div class="grid">
+      <div class="spec"><span class="label">Display</span><h1>Perception, engineered.</h1></div>
+      <div class="spec"><span class="label">Heading</span><h2>A situation, not a sector.</h2></div>
+      <div class="spec"><span class="label">Title</span><h3>High consequence decisions</h3></div>
+      <div class="spec"><span class="label">Lead</span><p class="lead">The business is usually better than its website. That costs more than people think.</p></div>
+      <div class="spec"><span class="label">Body</span><p style="max-width:34rem">Capital, property, contracts, reputations. Buyers start by looking for reasons to rule you out.</p></div>
+      <div class="spec"><span class="label">Label</span><span class="label">Selected work</span></div>
+      <div class="spec"><span class="label">Figures</span><span class="num">01 / 03 · 2027 · 6 WEEKS</span></div>
+      <div class="rule">
+        <p><b>Geist throughout, set lighter and smaller.</b></p>
+        <p class="muted">Headlines drop from medium to regular weight and the largest size comes down by about a third, so they read as confident, not loud. Geist Mono stays for figures only: numbers, dates and measurements. That keeps the "engineered" thread without the code look.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="chapter">
+    <div class="head"><span class="num">03</span><span class="label">Labels and numbering</span></div>
+    <div class="grid">
+      <div class="pair">
+        <div><span class="label tag">Now</span><span class="old-label">[ 01 ] &nbsp; Built for</span><p class="old-h">A situation,<br>not a sector.</p></div>
+        <div><span class="label tag">Evolved</span><div class="new-row"><span class="num">01</span><span class="label">Built for</span></div><p class="new-h">A situation,<br>not a sector.</p></div>
+      </div>
+      <div class="rule">
+        <p><b>The numbers stay. The brackets go.</b></p>
+        <p class="muted">Numbered sections say "ordered and deliberate", which suits you. Square brackets and orange mono say "developer", which suits a different client.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section class="chapter">
+    <div class="head"><span class="num">04</span><span class="label">Grid and space</span></div>
+    <div class="grid">
+      <div class="cols">
+        <div><span class="num">1</span></div><div><span class="num">2</span></div>
+        <div class="fill"><h3>Content sits on a column line, flush left.</h3><p class="muted" style="margin-top:.75rem;max-width:22rem">Padding on the right only. Nothing is boxed or inset.</p></div>
+      </div>
+      <div class="rule">
+        <p><b>Four columns, hairlines, and much more air.</b></p>
+        <p class="muted">The grid you have stays. Sections get 10rem above and below, and each screen carries one idea. Hairlines mark structure only; they don't decorate.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="chapter">
+    <div class="head"><span class="num">05</span><span class="label">Imagery</span></div>
+    <div class="grid">
+      <div class="plates">
+        <div class="plate"><div class="f1"></div><span class="label">Mass</span></div>
+        <div class="plate"><div class="f2"></div><span class="label">Edge</span></div>
+        <div class="plate"><div class="f3"></div><span class="label">Measure</span></div>
+      </div>
+      <div class="rule">
+        <p><b>One object, one light, nothing else in frame.</b></p>
+        <p class="muted">These are CSS stand-ins for renders. The rules they show: a single solid form in a black void; matte stone, metal or ceramic, never glass or neon; one soft light from upper left; paper-white highlights falling to ink. Orange appears as a single measured line, if at all. No product shots as brand imagery.</p>
+      </div>
+      <div class="work">
+        <figure><div class="pic"><img src="img/eschler.webp" alt=""></div><figcaption class="label">Client work · as supplied</figcaption></figure>
+        <figure class="graded"><div class="pic"><img src="img/eschler.webp" alt=""></div><figcaption class="label">Client work · house grade</figcaption></figure>
+      </div>
+      <div class="rule" style="margin-top:2.5rem">
+        <p class="muted">Client work keeps a light house grade so different projects sit together, but stays in colour. It's their brand, shown honestly.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="chapter">
+    <div class="head"><span class="num">06</span><span class="label">Motion</span></div>
+    <div class="grid">
+      <div class="motion">
+        <div><span class="label">Reveal</span><h3 class="reveal is-in" id="rv" style="margin-top:2.5rem">Slow, short, and it settles.</h3><button class="replay" id="rp">Play again</button></div>
+        <div><span class="label">Rules</span>
+          <p style="margin-top:2.5rem">0.9 seconds, easing out. Fade plus 1rem of travel.</p>
+          <p class="muted" style="margin-top:.75rem">Nothing bounces, spins or slides in from the side. Only the intro follows the scroll. With reduced motion on, everything is a still.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="label"><span>PIXEL SILO</span><span>Draft for review</span></footer>
+</div>
+<script>
+  const rv = document.getElementById('rv');
+  document.getElementById('rp').addEventListener('click', () => {
+    rv.classList.remove('is-in');
+    requestAnimationFrame(() => requestAnimationFrame(() => rv.classList.add('is-in')));
+  });
+</script>
+</body>
+</html>

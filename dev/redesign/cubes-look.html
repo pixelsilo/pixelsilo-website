@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: glass cube study (local prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0b0c; --paper: #f2f1ee; --orange: #ff5b1f; --margin: 2rem; --gutter: 2rem;
+    --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+    --bg: var(--ink); --fg: var(--paper); --muted: #8a8a8e; --line: #ffffff1f;
+  }
+  body.light { --bg: var(--paper); --fg: var(--ink); --muted: #6b6b70; --line: #0000002b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body { background: var(--bg); color: var(--fg); font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow: hidden; transition: background .5s, color .5s; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+  .num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; color: var(--muted); }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding-top: 1.5rem; align-items: start; }
+  header .title { grid-column: 2 / 4; font-weight: 300; font-size: 1.375rem; letter-spacing: -.02em; line-height: 1.2; }
+  header .title span { display: block; color: var(--muted); font-size: .875rem; letter-spacing: 0; margin-top: .4rem; max-width: 30rem; }
+  .ctrls { display: flex; flex-direction: column; gap: .6rem; align-items: flex-start; }
+  .seg { display: inline-flex; border: 1px solid var(--line); }
+  .seg button { all: unset; cursor: pointer; font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; padding: .45rem .7rem; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .caps { position: fixed; left: 0; right: 0; bottom: 2.5rem; z-index: 5; }
+  .caps > div { border-top: 1px solid var(--line); padding-top: .9rem; display: flex; flex-direction: column; gap: .35rem; cursor: pointer; }
+  .caps strong { font-weight: 400; font-size: .9375rem; }
+  .caps p { color: var(--muted); font-size: .8125rem; max-width: 18rem; line-height: 1.45; }
+  .caps > div[data-on="true"] { border-top-color: var(--orange); }
+  .fallback { position: fixed; inset: 0; display: none; place-items: center; }
+  @media (max-width: 760px) {
+    :root { --margin: 1.25rem; --gutter: 1rem; }
+    header .title { grid-column: 1 / 5; }
+    .ctrls { grid-column: 1 / 5; flex-direction: row; margin-top: 1rem; }
+    .caps p { display: none; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body class="dark">
+<canvas id="gl"></canvas>
+<header class="grid4">
+  <span class="label">Glass cube study</span>
+  <h1 class="title">Four finishes, one cube.<span>Move the pointer to tilt them. Click one to bring it forward. The shapes and the scroll come once the look is right.</span></h1>
+  <div class="ctrls">
+    <div class="seg" id="mode"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div>
+    <div class="seg" id="backdrop"><button data-v="grid" aria-pressed="true">Grid</button><button data-v="type" aria-pressed="false">Type</button></div>
+  </div>
+</header>
+<div class="caps grid4" id="caps">
+  <div data-i="0"><span class="num">A</span><strong>Clear</strong><p>Optical glass. Bends the grid behind it, with a little colour split at the edges.</p></div>
+  <div data-i="1"><span class="num">B</span><strong>Frosted</strong><p>Satin finish. Softer and quieter, reads as a material rather than an effect.</p></div>
+  <div data-i="2"><span class="num">C</span><strong>Ink</strong><p>Smoked glass tinted toward the studio black. Mostly edges and reflections.</p></div>
+  <div data-i="3"><span class="num">D</span><strong>Pixel core</strong><p>Clear glass holding a single orange pixel, the mark from the logo.</p></div>
+</div>
+<div class="fallback"><p class="label">This prototype needs WebGL.</p></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+} catch (e) { document.querySelector('.fallback').style.display = 'grid'; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(22, 1, 0.1, 100);
+camera.position.set(0, 0, 12);
+const PLATE_Z = -3.5;
+
+/* ---------- studio environment: softboxes in a dim room ---------- */
+function makeEnv(light) {
+  const env = new THREE.Scene();
+  const room = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: light ? 0x505053 : 0x1c1c20, side: THREE.BackSide }));
+  env.add(room);
+  const panel = (w, h, x, y, z, ry, rx, k) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
+  };
+  panel(10, 3, 0, 9.5, 0, 0, Math.PI / 2, 9);     // overhead softbox
+  panel(0.6, 14, -9.5, 0, -2, Math.PI / 2, 0, 16);
+  panel(0.3, 14, -9.5, 0, 3, Math.PI / 2, 0, 10); // left strip
+  panel(0.8, 14, 9.5, 0, 2, -Math.PI / 2, 0, 9);  // right strip
+  panel(12, 0.5, 0, 2, -9.5, 0, 0, 8);
+  panel(12, 0.25, 0, -3, -9.5, 0, 0, 5);             // rear rim
+  panel(5, 5, 4, -3, 9.5, Math.PI, 0, light ? 1.6 : 2.4); // soft front fill
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(env, 0.03).texture;
+  pm.dispose();
+  return tex;
+}
+const envs = { dark: makeEnv(false), light: makeEnv(true) };
+
+/* ---------- rounded cube with smooth bevels ---------- */
+function roundedCube(r = 0.07, seg = 20) {
+  const g = new THREE.BoxGeometry(1, 1, 1, seg, seg, seg);
+  const p = g.attributes.position, n = g.attributes.normal;
+  const v = new THREE.Vector3(), inner = new THREE.Vector3(), d = new THREE.Vector3();
+  const h = 0.5, f = h - r;
+  const remap = c => { // half the segments for the flat face, half for the bevel
+    const s = Math.sign(c), k = Math.abs(c) / h;
+    return s * (k <= 0.5 ? (k / 0.5) * f : f + ((k - 0.5) / 0.5) * r);
+  };
+  for (let i = 0; i < p.count; i++) {
+    v.set(remap(p.getX(i)), remap(p.getY(i)), remap(p.getZ(i)));
+    inner.set(THREE.MathUtils.clamp(v.x, -f, f), THREE.MathUtils.clamp(v.y, -f, f), THREE.MathUtils.clamp(v.z, -f, f));
+    d.subVectors(v, inner).normalize();
+    v.copy(inner).addScaledVector(d, r);
+    p.setXYZ(i, v.x, v.y, v.z); n.setXYZ(i, d.x, d.y, d.z);
+  }
+  return g;
+}
+const cubeGeo = roundedCube();
+
+/* ---------- finishes ---------- */
+const base = { transmission: 1, thickness: 1.1, ior: 1.5, clearcoat: 1, clearcoatRoughness: 0.04, specularIntensity: 1, metalness: 0 };
+const mats = [
+  new THREE.MeshPhysicalMaterial({ ...base, color: 0xffffff, roughness: 0.02, dispersion: 0.35 }),
+  new THREE.MeshPhysicalMaterial({ ...base, color: 0xffffff, roughness: 0.32, clearcoatRoughness: 0.25, thickness: 1.4 }),
+  new THREE.MeshPhysicalMaterial({ ...base, color: 0xffffff, roughness: 0.04, attenuationColor: new THREE.Color(0x3a3a40), attenuationDistance: 2.6, thickness: 1.3 }),
+  new THREE.MeshPhysicalMaterial({ ...base, color: 0xffffff, roughness: 0.02, dispersion: 0.2, thickness: 1.0 }),
+];
+
+const cubes = mats.map((m, i) => {
+  const g = new THREE.Group();
+  const mesh = new THREE.Mesh(cubeGeo, m);
+  g.add(mesh);
+  if (i === 3) {
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.26, 0.26), new THREE.MeshStandardMaterial({ color: 0xff5b1f, emissive: 0xff5b1f, emissiveIntensity: 1.6, roughness: 0.4 }));
+    g.add(core);
+  }
+  g.userData = { spin: i * 1.3, tiltX: 0, tiltY: 0, lift: 0, mesh };
+  scene.add(g);
+  return g;
+});
+
+/* ---------- backdrop plate: page colour, grid hairlines, optional type ---------- */
+const plateCanvas = document.createElement('canvas');
+const plateTex = new THREE.CanvasTexture(plateCanvas);
+plateTex.colorSpace = THREE.SRGBColorSpace;
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: plateTex, toneMapped: false }));
+plate.position.z = PLATE_Z;
+scene.add(plate);
+
+const state = { mode: 'dark', backdrop: 'grid', focus: -1 };
+const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+function cols(W) {
+  const cs = getComputedStyle(document.documentElement);
+  const m = parseFloat(cs.getPropertyValue('--margin')) * remPx();
+  const gtr = parseFloat(cs.getPropertyValue('--gutter')) * remPx();
+  const cw = (W - 2 * m - 3 * gtr) / 4;
+  return { m, gtr, cw, x: i => m + i * (cw + gtr) };
+}
+
+function drawPlate() {
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio, 2);
+  plateCanvas.width = W * dpr; plateCanvas.height = H * dpr;
+  const c = plateCanvas.getContext('2d');
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const light = state.mode === 'light';
+  c.fillStyle = light ? '#f2f1ee' : '#0b0b0c';
+  c.fillRect(0, 0, W, H);
+  const k = cols(W);
+  c.fillStyle = light ? 'rgba(0,0,0,.16)' : 'rgba(255,255,255,.13)';
+  for (let i = 0; i < 4; i++) c.fillRect(Math.round(k.x(i)), 0, 1, H);
+  c.fillRect(Math.round(k.x(3) + k.cw), 0, 1, H);
+  // horizontal hairlines and ticks so the refraction has something to bend
+  c.fillStyle = light ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.07)';
+  for (let y = H * 0.25; y < H * 0.8; y += H * 0.0625) c.fillRect(0, Math.round(y), W, 1);
+  if (state.backdrop === 'type') {
+    c.fillStyle = light ? '#0b0b0c' : '#f2f1ee';
+    c.globalAlpha = light ? 0.9 : 0.92;
+    const size = Math.min(W * 0.11, H * 0.24);
+    c.font = `300 ${size}px Geist, Arial, sans-serif`;
+    c.textBaseline = 'middle';
+    c.letterSpacing = `${-0.05 * size}px`;
+    c.fillText('Perception,', k.m - size * 0.04, H * 0.38);
+    c.fillText('engineered', k.m - size * 0.04, H * 0.38 + size * 0.92);
+    c.globalAlpha = 1;
+  }
+  plateTex.needsUpdate = true;
+}
+
+/* ---------- layout: cubes sit on the column centres ---------- */
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  const h0 = 2 * camera.position.z * t, w0 = h0 * camera.aspect;
+  const hp = 2 * (camera.position.z - PLATE_Z) * t;
+  plate.scale.set(hp * camera.aspect, hp, 1);
+  const k = cols(W);
+  const pxToWorld = w0 / W;
+  const size = Math.min(k.cw * pxToWorld * 0.46, h0 * 0.22);
+  cubes.forEach((g, i) => {
+    const sx = k.x(i) + k.cw / 2;
+    g.userData.home = new THREE.Vector3((sx / W - 0.5) * w0, h0 * 0.02, 0);
+    g.userData.size = size;
+  });
+  drawPlate();
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.body.className = mode;
+  scene.environment = envs[mode];
+  // ink glass tint reads differently on each ground
+  mats[2].attenuationColor.set(mode === 'light' ? 0x4a4a50 : 0x6a6a72);
+  renderer.toneMappingExposure = mode === 'light' ? 1.0 : 1.05;
+  drawPlate();
+}
+
+function seg(id, fn) {
+  const el = document.getElementById(id);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    el.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    fn(b.dataset.v);
+  });
+}
+seg('mode', setMode);
+seg('backdrop', v => { state.backdrop = v; drawPlate(); });
+document.getElementById('caps').addEventListener('click', e => {
+  const d = e.target.closest('[data-i]'); if (!d) return;
+  const i = +d.dataset.i;
+  state.focus = state.focus === i ? -1 : i;
+  document.querySelectorAll('#caps [data-i]').forEach(x => x.dataset.on = (+x.dataset.i === state.focus));
+});
+canvas.addEventListener('click', () => { state.focus = -1; document.querySelectorAll('#caps [data-i]').forEach(x => x.dataset.on = false); });
+
+const pointer = new THREE.Vector2(0, 0);
+addEventListener('pointermove', e => { pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); });
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+addEventListener('resize', layout);
+setMode(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+if (state.mode === 'light') document.querySelectorAll('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === 'light'));
+layout();
+document.fonts.ready.then(drawPlate);
+
+const clock = new THREE.Clock();
+const tmp = new THREE.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  cubes.forEach((g, i) => {
+    const u = g.userData;
+    const focused = state.focus === i, other = state.focus !== -1 && !focused;
+    // pointer tilt, weighted by how close the pointer is to this cube's column
+    const colX = (u.home.x / (camera.aspect * 2 * camera.position.z * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)))) * 2;
+    const near = Math.max(0, 1 - Math.abs(pointer.x - colX) * 1.6);
+    u.tiltX += ((-pointer.y * 0.5) * (0.4 + near) - u.tiltX) * 0.06;
+    u.tiltY += ((pointer.x - colX) * 0.9 * (0.3 + near) - u.tiltY) * 0.06;
+    if (!reduce) u.spin += dt * (focused ? 0.18 : 0.12);
+    g.rotation.set(0.52 + u.tiltX + (reduce ? 0 : Math.sin(t * 0.4 + i) * 0.04), 0.7 + u.spin + u.tiltY, 0.12);
+    // focus: bring the chosen cube to the centre and forward, push the others back
+    const target = focused ? tmp.set(0, 0, 4.2) : tmp.copy(u.home).setZ(other ? -1.2 : 0);
+    if (!reduce) target.y += Math.sin(t * 0.8 + i * 1.7) * u.size * 0.03;
+    g.position.lerp(target, 0.07);
+    const s = u.size * (other ? 0.85 : 1);
+    g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x || s, s, 0.1));
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+cubes.forEach(g => { g.position.copy(g.userData.home); g.scale.setScalar(g.userData.size); });
+frame();
+</script>
+</body>
+</html>

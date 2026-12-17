@@ -21,6 +21,31 @@
         "serve"
       ],
       "port": 5500
+    },
+    {
+      "name": "astro-site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/code/pixelsilo-site/node_modules/astro/bin/astro.mjs",
+        "preview",
+        "--root",
+        "D:/code/pixelsilo-site",
+        "--port",
+        "4322"
+      ],
+      "port": 4322
+    },
+    {
+      "name": "dashboard-site-design",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "D:/code/pixelsilo-dashboard/.claude/worktrees/site-design-layer/node_modules/next/dist/bin/next",
+        "dev",
+        "D:/code/pixelsilo-dashboard/.claude/worktrees/site-design-layer",
+        "--port",
+        "3040"
+      ],
+      "port": 3040
     }
   ]
 }

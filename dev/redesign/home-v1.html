@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: homepage, image-led (local prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0b0c; --ink-2: #141416; --paper: #f2f1ee; --grey: #8a8a8e; --grey-d: #6b6b70; --orange: #ff5b1f;
+    --line: #ffffff1f; --line-d: #0000002b; --margin: 2rem; --gutter: 2rem;
+    --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: auto; }
+  body { background: var(--ink); color: var(--paper); font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  a { color: inherit; text-decoration: none; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); line-height: 1.3; }
+  .num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; color: var(--grey); }
+  .accent { color: var(--orange); }
+  h1 { font-weight: 300; font-size: clamp(3rem, 8vw, 9.5rem); line-height: .9; letter-spacing: -.055em; }
+  h2 { font-weight: 300; font-size: clamp(2rem, 4vw, 4.5rem); line-height: .98; letter-spacing: -.045em; }
+  h3 { font-weight: 400; font-size: clamp(1.375rem, 2vw, 2rem); line-height: 1.05; letter-spacing: -.03em; }
+  .lede { font-size: clamp(1.0625rem, 1.25vw, 1.25rem); line-height: 1.35; letter-spacing: -.01em; font-weight: 300; }
+  .link { display: inline-flex; gap: .5rem; align-items: center; font-size: .875rem; border-bottom: 1px solid currentColor; padding-bottom: .15rem; }
+  .link:hover { color: var(--orange); }
+  .btn { display: inline-flex; align-items: center; gap: .75rem; background: var(--orange); color: #0b0b0c; font-size: .875rem; padding: .9rem 1.25rem; border: 0; cursor: pointer; font-family: inherit; }
+  .btn:hover { background: var(--paper); }
+
+  /* the 4-column grid, drawn once, running through every section and every breath */
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .rules { position: fixed; inset: 0; z-index: 3; pointer-events: none; padding-inline: var(--margin); display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); mix-blend-mode: difference; }
+  .rules span { border-left: 1px solid #ffffff14; }
+  .rules span:last-child { border-right: 1px solid #ffffff14; }
+
+  /* header */
+  header { position: fixed; z-index: 6; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.5rem var(--margin); color: #fff; transition: color .3s; }
+  header.on-light { color: #111113; }
+  header svg { width: 4rem; }
+  header nav { display: flex; gap: 2.5rem; font-size: .875rem; }
+  header nav a:hover { opacity: .6; }
+
+  /* breathing room: open bands where the grid keeps going, marked so the space reads as intended */
+  /* sized in rem with a little give from the window height, so a tall screen does not open up big empty bands */
+  .breath { position: relative; height: clamp(4rem, 8vh, 6rem); }
+  .breath.m { height: clamp(6rem, 13vh, 9rem); }
+  .breath.l { height: clamp(8rem, 18vh, 12rem); }
+  .breath .mark { position: absolute; left: var(--margin); top: 50%; display: flex; gap: 1rem; align-items: center; transform: translate(-.3125rem, -50%); }
+  .breath .mark i { width: .625rem; height: .625rem; position: relative; }
+  .breath .mark i::before, .breath .mark i::after { content: ""; position: absolute; background: var(--grey); }
+  .breath .mark i::before { left: 50%; top: 0; bottom: 0; width: 1px; }
+  .breath .mark i::after { top: 50%; left: 0; right: 0; height: 1px; }
+  .light .breath .mark i::before, .light .breath .mark i::after { background: var(--grey-d); }
+
+  /* 1. opening: the statement, light, type only */
+  .hero { position: relative; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding-block: 8rem 3rem; }
+  /* the statement sits low, on the facts, so the space above it reads as intentional room, not a gap */
+  .hero .top .label { grid-column: 1; padding-top: .9rem; }
+  .hero .statement { grid-column: 2 / 5; font-weight: 370; font-size: clamp(2.25rem, 4.2vw, 5rem); line-height: 1.02; letter-spacing: -.045em; }
+  .hero .statement em { font-style: normal; color: #9a9a9e; }
+  .hero .act { grid-column: 2 / 5; margin-top: 2.5rem; display: flex; gap: 2rem; align-items: center; }
+  .hero .statement { position: relative; }
+  /* baseline draw: a hairline runs out under each line, the words rise from behind it, then the line fades */
+  .hero .statement .ln { display: block; position: relative; padding-bottom: .08em; }
+  .hero .statement .clip { display: block; overflow: hidden; }
+  .hero .statement .in { display: block; transform: translateY(110%); animation: ln-up .9s cubic-bezier(.2,.7,.1,1) calc(var(--i) * .14s + .45s) forwards; }
+  .hero .statement .ln::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #111113; transform: scaleX(0); transform-origin: left; animation: ln-draw 1.6s cubic-bezier(.2,.7,.1,1) calc(var(--i) * .14s + .1s) forwards; }
+  @keyframes ln-draw { 0% { transform: scaleX(0); opacity: 1; } 45% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes ln-up { to { transform: none; } }
+  .hero .statement em .ch { font-weight: 540; -webkit-text-stroke: var(--s, 0px) currentColor; paint-order: stroke fill; transition: -webkit-text-stroke-width .25s ease-out; }
+  .hero .statement.weighted em { color: #111113; }
+
+  /* buttons: square units, a stepped pixel fill, a pixel arrow */
+  .pa { width: .625rem; height: .625rem; fill: currentColor; shape-rendering: crispEdges; flex: none; transition: transform .35s steps(3); }
+  .pbtn { position: relative; display: inline-flex; align-items: center; gap: .875rem; padding: 1.05rem 1.25rem 1.05rem 1.05rem; background: #111113; color: var(--paper); font-size: .875rem; overflow: hidden; isolation: isolate; }
+  .pbtn::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--orange); clip-path: inset(0 100% 0 0); transition: clip-path .5s steps(10); }
+  .pbtn .u { width: .5rem; height: .5rem; background: var(--orange); transition: background .2s; }
+  .pbtn .t { margin-right: .75rem; }
+  .pbtn:hover::before, .pbtn:focus-visible::before { clip-path: inset(0 0 0 0); }
+  .pbtn:hover, .pbtn:focus-visible { color: #111113; }
+  .pbtn:hover .u, .pbtn:focus-visible .u { background: #111113; }
+  .pbtn:hover .pa, .plink:hover .pa { transform: translateX(.375rem); }
+  .plink { position: relative; display: inline-flex; align-items: center; gap: .75rem; font-size: .875rem; color: #111113; padding-block: .5rem; }
+  .plink::after { content: ""; position: absolute; left: 0; right: 1.375rem; bottom: .2rem; height: 2px;
+    background: linear-gradient(90deg, var(--orange) 50%, transparent 0) 0 0 / 200% 100% no-repeat, repeating-linear-gradient(90deg, #11111366 0 2px, transparent 2px 4px);
+    background-position: 100% 0, 0 0; transition: background-position .5s steps(10); }
+  .plink:hover::after, .plink:focus-visible::after { background-position: 0 0, 0 0; }
+  .magnet { transition: translate .35s cubic-bezier(.2,.7,.2,1); }
+  /* the four facts: one continuous rule across the grid, cells flush left on the column lines */
+  .hero .facts { position: relative; margin-top: clamp(4rem, 9vh, 7rem); }
+  .hero .facts::before { content: ""; position: absolute; top: 0; left: var(--margin); right: var(--margin); height: 1px; background: var(--line-d); transform: scaleX(0); transform-origin: left; animation: fact-line 1.4s cubic-bezier(.2,.7,.1,1) .5s forwards; }
+  @keyframes fact-line { to { transform: scaleX(1); } }
+  .hero .facts .fact { position: relative; padding: 1.75rem 1.5rem 0 0; display: flex; flex-direction: column; }
+  .hero .facts .fact::after { content: ""; position: absolute; top: 0; left: 0; right: calc(-1 * var(--gutter)); height: 1px; background: var(--orange); transform: scaleX(0); transform-origin: left; transition: transform .45s steps(8); }
+  .hero .facts .fact:last-child::after { right: 0; }
+  .hero .facts .fact:hover::after { transform: scaleX(1); }
+  .hero .facts .head { margin-bottom: 1.5rem; }
+  .hero .facts strong { font-weight: 400; font-size: clamp(1.125rem, 1.35vw, 1.375rem); letter-spacing: -.02em; line-height: 1.15; margin-bottom: .6rem; }
+  .hero .facts p { color: #55555a; font-size: .875rem; line-height: 1.5; max-width: 16rem; }
+  .rise { opacity: 0; transform: translateY(1.25rem); animation: rise 1.1s cubic-bezier(.2,.7,.2,1) var(--d, 0s) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+
+  /* 2. the idea, said once */
+  .idea .label { grid-column: 1; padding-top: .9rem; }
+  .idea h2 { grid-column: 2 / 5; max-width: 18ch; }
+  .idea p { grid-column: 3 / 5; margin-top: 3rem; max-width: 32rem; color: var(--grey); }
+  .reveal { opacity: 0; transform: translateY(2rem); transition: opacity 1s ease, transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+
+  /* 3. the work */
+  .work-head { align-items: end; padding-bottom: 3rem; }
+  .work-head .label { grid-column: 1; }
+  .work-head .num { grid-column: 4; justify-self: start; }
+
+  .case { position: relative; height: 230vh; --p: 0; --e: 0; --c: 0; }
+  .case-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+  .plate { position: absolute; inset: 0; clip-path: inset(calc((1 - var(--e)) * 24%) calc((1 - var(--e)) * 27%) calc((1 - var(--e)) * 24%) calc((1 - var(--e)) * 27%)); }
+  .plate > * { transform: scale(calc(1.18 - var(--e) * .18)); }
+  .plate::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, #0b0b0cd9 100%), linear-gradient(90deg, #0b0b0c99, transparent 55%); opacity: var(--c); }
+  .case-stage::before { content: ""; position: absolute; inset: 0 0 auto; height: 8rem; z-index: 1; background: linear-gradient(#0b0b0cb3, transparent); opacity: var(--e); pointer-events: none; }
+  /* spec-sheet labels around the framed plate, before it opens up */
+  .spec { position: absolute; font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; color: var(--grey); opacity: calc(1 - var(--e) * 2.5); }
+  .spec.tl { left: 27%; top: calc(24% - 2rem); }
+  .spec.tr { right: 27%; top: calc(24% - 2rem); text-align: right; }
+  .spec.bl { left: 27%; bottom: calc(24% - 2rem); color: var(--paper); }
+  .spec.br { right: 27%; bottom: calc(24% - 2rem); }
+  .cap { position: absolute; left: var(--margin); right: var(--margin); bottom: 3rem; display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); align-items: end; opacity: var(--c); transform: translateY(calc((1 - var(--c)) * 2rem)); }
+  .cap .num { grid-column: 1; color: var(--paper); align-self: start; }
+  .cap h3 { grid-column: 1 / 3; margin-top: 1rem; }
+  .cap p { grid-column: 3; color: #d9d8d4; }
+  .cap .meta { grid-column: 4; display: flex; flex-direction: column; gap: 1rem; align-items: flex-start; }
+  .cap .meta .label { color: #bdbcb8; }
+
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding: 6rem var(--margin) 0; align-items: start; }
+  .strip figure { overflow: hidden; background: var(--ink-2); will-change: transform; }
+  .strip .a { grid-column: 1 / 3; aspect-ratio: 4 / 3; }
+  .strip .b { grid-column: 3; aspect-ratio: 3 / 4; margin-top: 12rem; }
+  .strip .c { grid-column: 4; aspect-ratio: 3 / 4; margin-top: 4rem; }
+  .strip figcaption, .pair figcaption { display: none; }
+
+  .quote { padding-block: 2rem; }
+  .quote blockquote { grid-column: 2 / 5; font-weight: 300; font-size: clamp(1.375rem, 2.3vw, 2.5rem); line-height: 1.15; letter-spacing: -.03em; max-width: 26ch; }
+  .quote .who { grid-column: 2 / 4; margin-top: 2.5rem; }
+  .quote .who span { display: block; }
+  .quote .label { grid-column: 1; padding-top: 1rem; }
+  .quote .second { grid-column: 4; margin-top: 2.5rem; color: var(--grey); font-size: .875rem; }
+  .quote .second strong { display: block; color: var(--paper); font-weight: 400; margin-top: 1rem; }
+
+  .also-head { padding-bottom: 2rem; }
+  .also-head .label { grid-column: 1; }
+  .pair { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .pair a { grid-column: span 2; display: block; }
+  .pair .img { aspect-ratio: 16 / 10; overflow: hidden; }
+  .pair .img img { transition: transform 1.2s cubic-bezier(.2,.7,.2,1); }
+  .pair a:hover .img img { transform: scale(1.04); }
+  .pair .txt { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); padding-top: 1.25rem; border-top: 1px solid var(--line); margin-top: 1.25rem; }
+  .pair .txt h4 { font-weight: 400; font-size: 1.0625rem; letter-spacing: -.015em; }
+  .pair .txt p { color: var(--grey); font-size: .875rem; }
+  .pair .txt .label { margin-top: .5rem; }
+  .all { padding: 4rem var(--margin) 0; }
+
+  /* 4. the studio (light) */
+  .light { background: var(--paper); color: #111113; }
+  .light .label, .light .num { color: var(--grey-d); }
+  .studio { padding-top: 1.25rem; }
+  .studio .top .label { grid-column: 1; padding-top: 1rem; }
+  .studio .top h2 { grid-column: 2 / 5; max-width: 17ch; }
+  .studio .body { margin-top: 5rem; align-items: start; }
+  .studio .portrait { grid-column: 1 / 3; aspect-ratio: 1; overflow: hidden; }
+  .studio .portrait img { filter: grayscale(1) contrast(1.05); }
+  .studio .note { grid-column: 3 / 5; }
+  .studio .note blockquote { font-weight: 300; font-size: clamp(1.25rem, 1.8vw, 1.875rem); line-height: 1.2; letter-spacing: -.025em; }
+  .studio .note p { margin-top: 2.5rem; max-width: 32rem; color: #3d3d42; }
+  .studio .sig { margin-top: 2.5rem; }
+  .studio .sig span { display: block; }
+  .services { margin-top: 5rem; border-top: 1px solid var(--line-d); padding-top: 1.5rem; }
+  .services > div { display: flex; flex-direction: column; gap: .5rem; }
+  .services h4 { font-weight: 400; font-size: 1.0625rem; letter-spacing: -.015em; }
+  .services p { color: #55555a; font-size: .875rem; max-width: 22rem; }
+  .ai { margin-top: 5rem; border-top: 1px solid var(--line-d); padding-top: 1.5rem; align-items: start; }
+  .ai .label { grid-column: 1; padding-top: .5rem; }
+  .ai h3 { grid-column: 2 / 4; max-width: 16ch; }
+  .ai p { grid-column: 2 / 4; margin-top: 2rem; max-width: 36rem; color: #3d3d42; }
+  .ai ol { grid-column: 4; list-style: none; font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; color: #55555a; display: grid; gap: .6rem; padding-top: .5rem; }
+  .ai ol li { display: flex; gap: 1rem; border-bottom: 1px solid var(--line-d); padding-bottom: .6rem; }
+  .ai ol li span { color: var(--orange); }
+  .before { margin-top: 4.5rem; border-top: 1px solid var(--line-d); padding-top: 1.5rem; align-items: center; }
+  .before .label { grid-column: 1; }
+  .before .logos { grid-column: 2 / 5; display: flex; justify-content: space-between; align-items: center; gap: 2rem; }
+  .before .logos img { height: 1.5rem; width: auto; object-fit: contain; filter: grayscale(1) brightness(.15); opacity: .8; }
+  .adapt { margin-top: 4.5rem; border-top: 1px solid var(--line-d); padding-block: 1.5rem 0; }
+  .adapt .label { grid-column: 1; padding-top: .5rem; }
+  .adapt h3 { grid-column: 2 / 4; }
+  .adapt .link { grid-column: 4; justify-self: start; align-self: end; }
+
+  /* 5. enquiry */
+  .enquire { padding-bottom: 6rem; }
+  .enquire .label { grid-column: 1; padding-top: 1rem; }
+  .enquire h2 { grid-column: 2 / 5; max-width: 16ch; }
+  .fi { margin-top: 4.5rem; align-items: start; }
+  .fi .intro { grid-column: 2; }
+  .fi .intro h4 { font-weight: 400; font-size: 1.0625rem; margin-bottom: .75rem; }
+  .fi .intro p { color: var(--grey); font-size: .875rem; }
+  .fi form { grid-column: 3 / 5; display: grid; gap: 1rem; }
+  .fi input { background: transparent; border: 0; border-bottom: 1px solid #ffffff40; color: var(--paper); font: inherit; font-size: 1.0625rem; padding: .75rem 0; outline: none; }
+  .fi input:focus { border-color: var(--orange); }
+  .fi input::placeholder { color: #ffffff55; }
+  .fi form .btn { justify-self: start; margin-top: 1rem; }
+  .fi .sent { color: var(--orange); font-size: .875rem; display: none; }
+  .contact { margin-top: 4.5rem; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+  .contact > * { font-size: .875rem; }
+  .contact .label { grid-column: 1; }
+  .contact a:hover { color: var(--orange); }
+  footer { padding: 1.5rem var(--margin) 2rem; border-top: 1px solid var(--line); display: flex; justify-content: space-between; }
+
+
+  /* the cursor: one square unit; on a link it opens out and frames it */
+  @media (hover: hover) and (pointer: fine) {
+    html.has-cursor, html.has-cursor * { cursor: none !important; }
+    html.has-cursor input, html.has-cursor textarea { cursor: text !important; }
+  }
+  .cursor { position: fixed; z-index: 50; left: 0; top: 0; width: .625rem; height: .625rem; pointer-events: none; background: #fff; mix-blend-mode: difference; opacity: 0; }
+  .cursor.show { opacity: 1; }
+  .cursor.frame { mix-blend-mode: normal;
+    --c: var(--orange); --l: .5rem;
+    background:
+      linear-gradient(var(--c), var(--c)) 0 0 / var(--l) 2px, linear-gradient(var(--c), var(--c)) 0 0 / 2px var(--l),
+      linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) 2px, linear-gradient(var(--c), var(--c)) 100% 0 / 2px var(--l),
+      linear-gradient(var(--c), var(--c)) 0 100% / var(--l) 2px, linear-gradient(var(--c), var(--c)) 0 100% / 2px var(--l),
+      linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) 2px, linear-gradient(var(--c), var(--c)) 100% 100% / 2px var(--l);
+    background-repeat: no-repeat; }
+  .cursor.hide { opacity: 0; }
+  /* heat: an orange layer over the square, stronger the faster the pointer moves */
+  .cursor-heat { position: fixed; z-index: 51; left: 0; top: 0; width: .625rem; height: .625rem; pointer-events: none; background: var(--orange); opacity: 0; }
+
+  /* work progress, bottom left while the work is on screen */
+  .hud { position: fixed; z-index: 5; left: var(--margin); bottom: 1.5rem; display: flex; gap: 1rem; align-items: center; font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; color: #fff; mix-blend-mode: difference; opacity: 0; transition: opacity .4s; }
+  .hud.on { opacity: 1; }
+  .hud .bar { width: 6rem; height: 1px; background: #ffffff40; position: relative; }
+  .hud .bar i { position: absolute; inset: 0 auto 0 0; background: #fff; width: 0; }
+
+  @media (max-width: 47.9375rem) {
+    :root { --margin: 1.25rem; --gutter: 1rem; }
+    header nav { gap: 1.25rem; font-size: .875rem; }
+    header nav a:not(:last-child) { display: none; }
+    .rules { grid-template-columns: repeat(2, 1fr); } .rules span:nth-child(n+3) { display: none; }
+    .grid4, .strip, .pair, .cap { grid-template-columns: 1fr 1fr; }
+    .idea h2, .idea p, .studio .top h2, .enquire h2, .quote blockquote, .quote .who, .adapt h3 { grid-column: 1 / -1; }
+    .idea .label, .studio .top .label, .enquire .label, .quote .label, .adapt .label, .before .label, .contact .label { grid-column: 1 / -1; padding: 0 0 1.5rem; }
+    .quote .second { grid-column: 1 / -1; }
+    .hero .top .label, .hero .statement, .hero .act { grid-column: 1 / -1; } .hero .top .label { padding-bottom: 1.5rem; }
+    .hero .facts > div { padding-bottom: 1.75rem; }
+    .hero .facts > div:nth-child(n+3) { border-top: 1px solid var(--line-d); }
+    .hero .facts .fact::after { right: 0; }
+    .cap h3, .cap p, .cap .meta { grid-column: 1 / -1; } .cap p { margin-top: 1rem; } .cap .meta { margin-top: 1rem; }
+    .spec { display: none; }
+    .strip .a { grid-column: 1 / -1; } .strip .b { grid-column: 1; margin-top: 1rem; } .strip .c { grid-column: 2; margin-top: 3rem; }
+    .pair a { grid-column: 1 / -1; margin-bottom: 3rem; }
+    .studio .portrait, .studio .note, .before .logos, .fi .intro, .fi form, .adapt .link { grid-column: 1 / -1; }
+    .studio .note { margin-top: 3rem; } .before .logos { flex-wrap: wrap; justify-content: flex-start; }
+    .services > div { grid-column: 1 / -1; margin-bottom: 2rem; }
+    .fi form { margin-top: 2rem; }
+    .hud { display: none; }
+    .ai .label, .ai h3, .ai p, .ai ol { grid-column: 1 / -1; } .ai .label { padding: 0 0 1.5rem; } .ai ol { margin-top: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .case { height: auto; } .case-stage { position: relative; height: 80vh; }
+    .case, .case * { --e: 1 !important; --c: 1 !important; }
+    .reveal, .rise, .hero .statement .in { opacity: 1; transform: none; transition: none; animation: none; }
+    .hero .facts::before { transform: none; animation: none; }
+    .hero .statement .ln::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="rules" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+<header>
+  <a href="#top" aria-label="PIXEL SILO home"><svg viewBox="0 0 162 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M83.6192 72.066C83.6195 66.0019 86.0285 60.1862 90.3165 55.8983C94.6044 51.6103 100.42 49.2013 106.484 49.201C112.548 49.2013 118.364 51.6103 122.652 55.8983C126.94 60.1862 129.349 66.0019 129.349 72.066C129.349 78.1302 126.94 83.946 122.652 88.234C118.364 92.522 112.548 94.931 106.484 94.931C100.42 94.931 94.6042 92.522 90.3162 88.234C86.0282 83.946 83.6192 78.1302 83.6192 72.066ZM92.4252 72.066C92.4252 75.7947 93.9064 79.3706 96.543 82.0072C99.1795 84.6438 102.756 86.125 106.484 86.125C108.331 86.1251 110.159 85.7616 111.865 85.0551C113.57 84.3486 115.12 83.3131 116.426 82.0076C117.732 80.7021 118.767 79.1522 119.474 77.4464C120.181 75.7406 120.544 73.9123 120.544 72.066C120.544 68.3371 119.063 64.7608 116.426 62.1241C113.789 59.4873 110.213 58.006 106.484 58.006C104.638 58.0058 102.809 58.3695 101.103 59.0761C99.3973 59.7827 97.8473 60.8184 96.5416 62.1241C95.236 63.4299 94.2004 64.98 93.4939 66.686C92.7874 68.392 92.4239 70.2205 92.4242 72.067L92.4252 72.066ZM10.8352 94.059C8.7861 93.5471 6.85755 92.6375 5.15918 91.382C3.5832 90.1961 2.30285 88.6618 1.41818 86.899C0.474075 84.9375 -0.0108565 82.7868 0.000184388 80.61H8.64319C8.65075 81.6248 8.89701 82.6235 9.36206 83.5255C9.82712 84.4274 10.4979 85.2073 11.3202 85.802C13.3428 87.1652 15.7545 87.8322 18.1902 87.702C20.3588 87.8383 22.5149 87.2852 24.3502 86.122C25.0547 85.6133 25.6213 84.937 25.9986 84.1542C26.3759 83.3715 26.5521 82.507 26.5112 81.639C26.5198 81.0459 26.4212 80.4561 26.2202 79.898C25.9965 79.3393 25.6431 78.842 25.1892 78.447C24.5848 77.9281 23.898 77.5138 23.1572 77.221C22.0919 76.793 20.9914 76.4584 19.8682 76.221C17.2015 75.621 14.9549 75.0943 13.1282 74.641C11.4118 74.2286 9.73786 73.6565 8.12819 72.932C6.03353 72.0745 4.19903 70.6851 2.80618 68.901C1.50084 66.9752 0.855857 64.6778 0.968187 62.354C0.946541 60.5344 1.27482 58.7276 1.93518 57.032C2.5703 55.4322 3.57623 54.0061 4.87018 52.871C6.30142 51.6429 7.96903 50.721 9.77019 50.162C11.9946 49.4783 14.3135 49.152 16.6402 49.195C19.0875 49.1573 21.5254 49.5056 23.8642 50.227C25.8137 50.8286 27.623 51.8147 29.1852 53.127C30.6087 54.3537 31.7524 55.8715 32.5392 57.578C33.3496 59.3644 33.7989 61.2934 33.8612 63.254H25.3472C25.3132 62.3159 25.0833 61.3953 24.6722 60.5514C24.2611 59.7075 23.6779 58.959 22.9602 58.354C21.5835 57.28 19.5412 56.7427 16.8332 56.742C14.8353 56.6113 12.8421 57.0592 11.0922 58.032C10.4704 58.4314 9.96444 58.9871 9.62486 59.6434C9.28528 60.2997 9.12401 61.0338 9.15718 61.772C9.13423 62.4008 9.2595 63.0263 9.52284 63.5978C9.78619 64.1693 10.1802 64.6709 10.6732 65.062C12.2202 66.1123 13.965 66.8364 15.8012 67.19C18.2518 67.79 20.5852 68.3813 22.8012 68.964C24.7571 69.4548 26.6671 70.1129 28.5102 70.931C29.4326 71.3485 30.3173 71.845 31.1542 72.415C31.9745 72.9785 32.6939 73.6763 33.2822 74.479C33.9146 75.3592 34.3943 76.3395 34.7012 77.379C35.0665 78.658 35.2404 79.984 35.2172 81.314C35.2735 83.4155 34.8429 85.5015 33.9592 87.409C33.1397 89.0859 31.9219 90.5365 30.4122 91.634C28.7814 92.8004 26.9422 93.6435 24.9942 94.118C22.7472 94.6746 20.439 94.9454 18.1242 94.924C15.6674 94.9519 13.2174 94.6615 10.8352 94.06V94.059ZM53.4352 93.446V50.619H62.4012V85.638H83.6212V93.438L53.4352 93.446ZM39.0882 93.446V0.00198364H48.0532V93.447L39.0882 93.446ZM130.677 42.829V0.00198364H139.643V35.025H160.863V42.825L130.677 42.829ZM94.2992 42.829V0.00198364H125.776V7.48499H103.005V16.643H123.967V24.19H103.005V35.22H126.805V42.831L94.2992 42.829ZM79.2712 42.829L71.0792 28.123L62.4362 42.829H51.9872L65.8542 20.963L52.7612 0H63.3392L71.0792 13.868L78.8792 0H89.2672L76.2382 20.578L90.1672 42.831L79.2712 42.829ZM2.58019 42.829V0.00198364H21.4802C23.4245 -0.0288227 25.355 0.333094 27.1562 1.06601C28.7866 1.74474 30.2581 2.75511 31.4772 4.03299C32.6849 5.3081 33.6278 6.81008 34.2512 8.452C34.9062 10.1826 35.2345 12.0197 35.2192 13.87C35.2365 15.7101 34.9081 17.5371 34.2512 19.256C33.641 20.8567 32.6951 22.3083 31.4772 23.513C30.2377 24.7184 28.7682 25.6618 27.1562 26.287C25.3449 26.9778 23.4185 27.3172 21.4802 27.287H11.5472V42.832L2.58019 42.829ZM11.5462 19.996H20.0602C22.6402 19.996 24.5002 19.4047 25.6402 18.222C26.2165 17.6048 26.6643 16.8793 26.9577 16.0876C27.2511 15.2958 27.3842 14.4536 27.3492 13.61C27.3782 12.7913 27.2419 11.9751 26.9482 11.2104C26.6546 10.4456 26.2097 9.74788 25.6402 9.159C24.5002 7.99766 22.6402 7.41733 20.0602 7.418H11.5462V19.996Z" fill="currentColor"/><path d="M144.234 80.38V63.752H160.861V80.381L144.234 80.38Z" fill="#ff5b1f"/></svg></a>
+  <nav><a href="#work">Work</a><a href="#studio">Studio</a><a href="https://www.pixelsilo.net/adapt">Adapt</a><a href="#enquire">Enquiries</a></nav>
+</header>
+
+<main id="top">
+
+<!-- 1. opening: the statement -->
+<section class="hero light" id="hero">
+  <div class="top grid4">
+    <span class="label rise" style="--d:.05s">Perception, engineered</span>
+    <h1 class="statement weighted" id="statement"><span class="ln" style="--i:0"><span class="clip"><span class="in">Brand, websites and imagery</span></span></span><span class="ln" style="--i:1"><span class="clip"><span class="in">for businesses where first impressions</span></span></span><span class="ln" style="--i:2"><span class="clip"><span class="in"><em>carry weight</em></span></span></span></h1>
+    <div class="act"><a class="pbtn magnet rise" style="--d:.4s" href="#work"><span class="u"></span><span class="t">See the work</span><svg class="pa" viewBox="0 0 5 5" aria-hidden="true"><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/></svg></a><a class="plink magnet rise" style="--d:.48s" href="#enquire"><span class="t">Get a first-impressions review</span><svg class="pa" viewBox="0 0 5 5" aria-hidden="true"><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/></svg></a></div>
+  </div>
+  <div class="facts grid4">
+    <div class="fact rise" style="--d:.55s"><div class="head"><span class="num">01</span></div><strong>Founder-led</strong><p>You brief the person who designs and builds it.</p></div>
+    <div class="fact rise" style="--d:.62s"><div class="head"><span class="num">02</span></div><strong>Strategy to launch</strong><p>Brand, website and imagery, all in one studio.</p></div>
+    <div class="fact rise" style="--d:.69s"><div class="head"><span class="num">03</span></div><strong>AI-enabled</strong><p>Deeper research and faster rounds. The judgement stays with us.</p></div>
+    <div class="fact rise" style="--d:.76s"><div class="head"><span class="num">04</span></div><strong>After launch</strong><p>We keep working on the site with you, month by month.</p></div>
+  </div>
+</section>
+
+<div class="breath l" aria-hidden="true"><span class="mark"><i></i><span class="num">01</span></span></div>
+
+<!-- 2. the idea, said once -->
+<section class="idea grid4">
+  <span class="label">What we do</span>
+  <h2 class="reveal">We work out what people need to understand about your business, then build it.</h2>
+  <p class="lede reveal">Brand, website, imagery and the tools around them, planned and made in one studio. After launch we stay on, with a plan for what the site needs to do next.</p>
+</section>
+
+<div class="breath l" aria-hidden="true"><span class="mark"><i></i><span class="num">02</span></span></div>
+
+<!-- 3. the work -->
+<section id="work">
+  <div class="work-head grid4"><span class="label">Selected work</span><span class="num">05 projects</span></div>
+
+  <article class="case" id="c-eschler" data-case="Eschler Asset Management">
+    <div class="case-stage">
+      <figure class="plate"><video autoplay muted loop playsinline preload="metadata" poster="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6aea2f85cea96e7bdff715ed_6aea288ff2c869b70b756299_eschler-01.webp" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6aeba9feed0778206b6a6cbf_eschler-hero-desktop.h264.mp4"></video></figure>
+      <span class="spec tl">01 / 05</span><span class="spec tr">Brand · Web · Imagery · Motion</span>
+      <span class="spec bl">Eschler Asset Management</span>
+      <div class="cap">
+        <span class="num">01 / 05</span>
+        <h3>Eschler Asset<br>Management</h3>
+        <p>Answering to institutional allocators, it needed to read as an institution from the first screen.</p>
+        <div class="meta"><span class="label">Brand · Web · Imagery · Motion</span><a class="link" href="https://www.pixelsilo.net/case-study/eschler-asset-management">Case study</a></div>
+      </div>
+    </div>
+  </article>
+  <div class="strip">
+    <figure class="a" data-speed="-.06"><img loading="lazy" alt="Eschler Asset Management website" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6aea2f86cea96e7bdff715f7_6aea288fb569fc24e198b177_eschler-02.webp"></figure>
+    <figure class="b" data-speed=".08"><img loading="lazy" alt="Eschler Asset Management imagery" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6aea2f85cea96e7bdff715e9_6aea288f76dfaa0362c4faab_eschler-03.webp"></figure>
+    <figure class="c" data-speed="-.12"><img loading="lazy" alt="Eschler Asset Management brand" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6aea2f86cea96e7bdff715f4_6aea28906fe6356f4f8ccef2_eschler-04.webp"></figure>
+  </div>
+
+  <div class="breath" aria-hidden="true"></div>
+
+  <article class="case" id="c-torre" data-case="Torre Search">
+    <div class="case-stage">
+      <figure class="plate"><img alt="Torre Search brand and website" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae93b1cc331e5ff685d082d_6ae93a137579c8b87f54f446_torre-search-flat-lay-1.webp"></figure>
+      <span class="spec tl">02 / 05</span><span class="spec tr">Brand · Web · Motion</span>
+      <span class="spec bl">Torre Search</span>
+      <div class="cap">
+        <span class="num">02 / 05</span>
+        <h3>Torre Search</h3>
+        <p>A new search firm asking private equity to trust it with senior hires, before it had a track record to point to.</p>
+        <div class="meta"><span class="label">Brand · Web · Motion</span><a class="link" href="https://www.pixelsilo.net/case-study/torre-search">Case study</a></div>
+      </div>
+    </div>
+  </article>
+  <div class="strip">
+    <figure class="a" data-speed="-.06"><img loading="lazy" alt="Torre Search stationery" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae93b1cc331e5ff685d0839_6ae93a1390f6c7d0815d4792_torre-search-flat-lay-2.webp"></figure>
+    <figure class="b" data-speed=".08"><img loading="lazy" alt="Torre Search brand detail" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae93b1cc331e5ff685d0833_6ae93a13f2da1eee1c08d694_torre-search-flat-lay-3.webp"></figure>
+    <figure class="c" data-speed="-.12"><img loading="lazy" alt="Torre Search brand detail" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae93b1cc331e5ff685d0842_6ae93a1339e448db7f75c066_torre-search-flat-lay-5.webp"></figure>
+  </div>
+
+  <div class="breath" aria-hidden="true"></div>
+
+  <article class="case" id="c-crown" data-case="Crown Mayfair">
+    <div class="case-stage">
+      <figure class="plate"><img alt="Crown Mayfair website" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae9d12906a8d46bc88390f9_68c9df0d9f091c1deb9e92e4_crown-mayfair0009.webp"></figure>
+      <span class="spec tl">03 / 05</span><span class="spec tr">Web</span>
+      <span class="spec bl">Crown Mayfair</span>
+      <div class="cap">
+        <span class="num">03 / 05</span>
+        <h3>Crown Mayfair</h3>
+        <p>Super-prime clients expect discretion before anything else. A quiet site, with a private area just for them.</p>
+        <div class="meta"><span class="label">Web</span><a class="link" href="https://www.pixelsilo.net/case-study/crown-mayfair">Case study</a></div>
+      </div>
+    </div>
+  </article>
+  <div class="strip">
+    <figure class="a" data-speed="-.06"><img loading="lazy" alt="Crown Mayfair website" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae9d12a06a8d46bc883910e_68c35dcb8ad669e2e98547a8_crown-mayfair0001.webp"></figure>
+    <figure class="b" data-speed=".08"><img loading="lazy" alt="Crown Mayfair website detail" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae9d12906a8d46bc88390fc_68c9decc7acf5faf695fc946_crown-mayfair0003.webp"></figure>
+    <figure class="c" data-speed="-.12"><img loading="lazy" alt="Crown Mayfair website detail" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae9d12a06a8d46bc8839104_68c9dee21dbba763e2b0ffc3_crown-mayfair0005.webp"></figure>
+  </div>
+
+  <div class="breath m" aria-hidden="true"><span class="mark"><i></i><span class="num">03</span></span></div>
+
+  <section class="quote grid4">
+    <span class="label">Said about the work</span>
+    <blockquote>"The site now explains us clearly to allocators and managers, which our old one never did."</blockquote>
+    <div class="who"><span>Theron de Ris CFA CAIA</span><span class="label">Founder, Eschler Asset Management LLP</span></div>
+    <p class="second">"Our new website has increased website leads by over 50% and our engagement rate by 35%, leading to more viewings and sales."<strong>Joel Rayney</strong><span class="label">SiteSales (now Regenta)</span></p>
+  </section>
+
+  <div class="breath m" aria-hidden="true"></div>
+
+  <div class="also-head grid4" id="also"><span class="label">Also</span></div>
+  <div class="pair">
+    <a href="https://www.pixelsilo.net/case-study/met-foods">
+      <div class="img"><img loading="lazy" alt="Met Foods brand" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae93bc05ef39214d0262be4_6ae93b7cd0d18ea3a043347f_met-foods-flat-lay-1.webp"></div>
+      <div class="txt"><div><h4>Met Foods</h4><p class="label">Brand · Web</p></div><p>The UK's only dedicated dairy-free manufacturer. A site built to win work from major retailers.</p></div>
+    </a>
+    <a href="https://www.pixelsilo.net/case-study/throda-skincare">
+      <div class="img"><img loading="lazy" alt="Throda skincare imagery" src="https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6ae9d1504258234183148942_68c9df957c64df8d36099af5_throda0009.webp"></div>
+      <div class="txt"><div><h4>Throda Skincare</h4><p class="label">Web · Imagery · Motion</p></div><p>Science-backed skincare at a premium price, with product imagery precise enough to justify it.</p></div>
+    </a>
+  </div>
+  <div class="all"><a class="link" href="https://www.pixelsilo.net/work">All work</a></div>
+</section>
+
+<div class="breath l" aria-hidden="true"><span class="mark"><i></i><span class="num">04</span></span></div>
+
+<!-- 4. one pair of hands -->
+<div class="light" id="studio">
+  <div class="breath" aria-hidden="true"></div>
+  <section class="studio">
+    <div class="top grid4"><span class="label">The studio</span><h2 class="reveal">What does someone need to believe about you in the first five seconds?</h2></div>
+    <div class="body grid4">
+      <figure class="portrait"><img loading="lazy" alt="Luke, founder of PIXEL SILO" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6af378b6d43f4c328fd1b7ab_luke-portrait.webp"></figure>
+      <div class="note">
+        <blockquote class="reveal">Every project starts with that question, before anyone opens a design file.</blockquote>
+        <p>Strategy, brand, website and imagery are then planned and made in one studio in Cambridgeshire, by the same hands, so nothing waits for a handoff.</p>
+        <div class="sig"><span>Luke</span><span class="label">Founder &amp; Creative Principal</span></div>
+      </div>
+    </div>
+    <div class="before grid4">
+      <span class="label">Before the studio, fifteen years with</span>
+      <div class="logos">
+        <img alt="Arm" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6aeda6baa98409def8f7be17_logo-arm.svg">
+        <img alt="Intel" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6aeda6b9596c9a4aa2e976b7_logo-intel.svg">
+        <img alt="Nvidia" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6aeda6b8b6cba22ef78286cd_logo-nvidia.svg">
+        <img alt="AMD" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6aeda6b927ba772aa88faab7_logo-amd.svg">
+        <img alt="Mubadala" src="https://cdn.prod.website-files.com/6ae21a9bfa755795687adbc6/6aeda6b966548f365025ed0d_logo-mubadala.svg">
+      </div>
+    </div>
+    <div class="services grid4">
+      <div style="grid-column:1"><span class="label">What we make</span></div>
+      <div style="grid-column:2"><h4>Brand</h4><p>Positioning, identity and the words around it.</p></div>
+      <div style="grid-column:3"><h4>Websites and tools</h4><p>Built on the platform that suits the business, with the tools around it, and readable by AI assistants.</p></div>
+      <div style="grid-column:4"><h4>Imagery</h4><p>Abstract 3D, films and product visuals, made in-house.</p></div>
+    </div>
+    <div class="ai grid4">
+      <span class="label">How we use AI</span>
+      <h3>We use AI where it makes the work better.</h3>
+      <p>Mainly in research, copy, mockups and code, so more of the time goes into the thinking.</p>
+    </div>
+    <div class="adapt grid4">
+      <span class="label">After launch</span>
+      <h3>Adapt: a plan for your site, and the time to see it through.</h3>
+      <a class="link" href="https://www.pixelsilo.net/adapt">How Adapt works</a>
+    </div>
+  </section>
+  <div class="breath m" aria-hidden="true"></div>
+</div>
+
+<div class="breath m" aria-hidden="true"><span class="mark"><i></i><span class="num">05</span></span></div>
+
+<!-- 5. enquiry -->
+<section class="enquire" id="enquire">
+  <div class="grid4"><span class="label">Enquiries</span><h2 class="reveal">Tell us what your business needs next.</h2></div>
+  <div class="fi grid4">
+    <div class="intro"><h4>First impressions</h4><p>Send us your site and we'll tell you how it reads to a serious buyer on a first visit. By email, no call needed.</p></div>
+    <form id="fi">
+      <input type="url" required placeholder="Your website" aria-label="Your website">
+      <input type="email" required placeholder="Your email" aria-label="Your email">
+      <button class="btn" type="submit">Send my site</button>
+      <p class="sent" id="sent">Local prototype, so nothing was sent.</p>
+    </form>
+  </div>
+  <div class="contact grid4">
+    <span class="label">Contact</span>
+    <a href="mailto:luke@pixelsilo.net">luke@pixelsilo.net</a>
+    <span>Cambridgeshire, UK</span>
+    <span class="accent">Scoping projects for early 2027</span>
+  </div>
+</section>
+
+</main>
+
+<footer><span class="num">&copy; 2026 PIXEL SILO</span><span class="num">Local prototype, 11 Dec 2026</span></footer>
+
+<div class="cursor" id="cursor" aria-hidden="true"></div><div class="cursor-heat" id="heat" aria-hidden="true"></div>
+<div class="hud" id="hud" aria-hidden="true"><span id="hudN">01 / 05</span><span class="bar"><i id="hudBar"></i></span><span id="hudName"></span></div>
+
+<script>
+  // case studies, parallax strips, reveals and the work HUD: one loop, CSS variables do the drawing
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+    const cases = [...document.querySelectorAll('.case')];
+    const strips = [...document.querySelectorAll('[data-speed]')];
+    const work = document.getElementById('work'), hud = document.getElementById('hud');
+    const hudN = document.getElementById('hudN'), hudBar = document.getElementById('hudBar'), hudName = document.getElementById('hudName');
+
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .25 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    const header = document.querySelector('header'), lights = [...document.querySelectorAll('.light')];
+    const onLight = () => header.classList.toggle('on-light', lights.some(l => { const r = l.getBoundingClientRect(); return r.top < 40 && r.bottom > 40; }));
+    addEventListener('scroll', onLight, { passive: true }); onLight();
+    document.getElementById('fi').addEventListener('submit', e => { e.preventDefault(); document.getElementById('sent').style.display = 'block'; });
+
+    if (reduce) return;
+    function tick() {
+      const vh = innerHeight;
+      let current = -1, capOn = false;
+      cases.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const p = clamp(-r.top / (r.height - vh));
+        const e = smooth(0.02, 0.55, p), cap = smooth(0.5, 0.75, p);
+        c.style.setProperty('--e', e.toFixed(4));
+        c.style.setProperty('--c', cap.toFixed(4));
+        if (r.top < vh * .5 && r.bottom > vh * .5) { current = i; capOn = cap > .05 && r.bottom > vh; }
+      });
+      strips.forEach(f => {
+        const r = f.getBoundingClientRect();
+        const off = (r.top + r.height / 2 - vh / 2) * parseFloat(f.dataset.speed);
+        f.style.transform = `translate3d(0, ${off.toFixed(1)}px, 0)`;
+      });
+      const w = work.getBoundingClientRect();
+      const inWork = w.top < vh * .4 && w.bottom > vh * .6;
+      hud.classList.toggle('on', inWork && !capOn);
+      if (inWork) {
+        const idx = current >= 0 ? current : null;
+        if (idx !== null) { hudN.textContent = String(idx + 1).padStart(2, '0') + ' / 05'; hudName.textContent = cases[idx].dataset.case; }
+        hudBar.style.width = (clamp(-w.top / (w.height - vh)) * 100).toFixed(1) + '%';
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+</script>
+
+
+<script>
+  // hero: the last words of the heading thicken as the pointer comes near
+  (() => {
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const hero = document.getElementById('hero'), h1 = document.getElementById('statement');
+    const em = h1.querySelector('em');
+
+    // split the last words into letters so each one can carry its own weight
+    const split = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        [...n.textContent].forEach(c => { const sp = document.createElement('span'); sp.className = 'ch'; sp.textContent = c; frag.append(sp); });
+        n.replaceWith(frag);
+      } else if (!n.classList.contains('px')) split(n);
+    });
+    split(em);
+    const chars = [...em.querySelectorAll('.ch')];
+    const STROKE = 1.6, REACH = 170;
+
+    // 2. the words near the cursor get heavier
+    let px = -1e4, py = -1e4;
+    const weigh = () => {
+      chars.forEach(c => {
+        const b = c.getBoundingClientRect(), d = Math.hypot(b.left + b.width / 2 - px, b.top + b.height / 2 - py);
+        const lift = Math.max(0, 1 - d / REACH);
+        // thicken with a stroke, not the font weight, so the letters never get wider and nothing moves
+        c.style.setProperty('--s', (STROKE * lift * lift).toFixed(2) + 'px');
+      });
+    };
+
+    hero.addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; weigh(); });
+    hero.addEventListener('pointerleave', () => { px = py = -1e4; weigh(); });
+
+    // 4. buttons lean a little towards the cursor
+    if (!reduce) document.querySelectorAll('.magnet').forEach(b => {
+      b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.25}px`; });
+      b.addEventListener('pointerleave', () => { b.style.translate = '0 0'; });
+    });
+  })();
+</script>
+
+<script>
+  // cursor: a square on the pointer that heats up with speed and opens out round any link it reaches
+  (() => {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const el = document.getElementById('cursor'), heatEl = document.getElementById('heat');
+    document.documentElement.classList.add('has-cursor');
+    const UNIT = 10, PAD = 8, k = reduce ? 1 : 0.22;
+    let mx = 0, my = 0, x = 0, y = 0, w = UNIT, h = UNIT, target = null, typing = false, seen = false;
+    let heat = 0, lx = null, ly = null, lt = 0;
+    addEventListener('pointermove', e => {
+      if (lx !== null && e.timeStamp > lt) heat = Math.min(1, Math.max(heat, Math.hypot(e.clientX - lx, e.clientY - ly) / (e.timeStamp - lt) / 2.2));
+      lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+      mx = e.clientX; my = e.clientY;
+      target = e.target.closest('a, button');
+      typing = !!e.target.closest('input, textarea');
+      el.classList.toggle('frame', !!target); el.classList.toggle('hide', typing);
+      if (!seen) { seen = true; x = mx - UNIT / 2; y = my - UNIT / 2; el.classList.add('show'); }
+    }, { passive: true });
+    const away = () => { el.classList.remove('show'); seen = false; lx = null; heat = 0; };
+    document.addEventListener('mouseout', e => { if (!e.relatedTarget) away(); });
+    addEventListener('blur', away);
+    (function loop() {
+      if (target && target.isConnected) {
+        const r = target.getBoundingClientRect();
+        const tx = r.left - PAD, ty = r.top - PAD, tw = r.width + PAD * 2, th = r.height + PAD * 2;
+        x += (tx - x) * k; y += (ty - y) * k; w += (tw - w) * k; h += (th - h) * k;
+      } else {
+        w += (UNIT - w) * k; h += (UNIT - h) * k;
+        x = mx - w / 2; y = my - h / 2;                 // the square itself never lags the pointer
+      }
+      heat *= 0.93;
+      const hv = target || typing || !seen ? 0 : heat, grow = 1 + hv * 0.6;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${target ? 1 : grow.toFixed(3)})`;
+      el.style.width = w.toFixed(1) + 'px'; el.style.height = h.toFixed(1) + 'px';
+      heatEl.style.opacity = (hv * hv * 0.6 + hv * 0.4).toFixed(3);
+      heatEl.style.transform = `translate3d(${(mx - UNIT / 2).toFixed(1)}px, ${(my - UNIT / 2).toFixed(1)}px, 0) scale(${grow.toFixed(3)})`;
+      requestAnimationFrame(loop);
+    })();
+  })();
+</script>
+</body>
+</html>

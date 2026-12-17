@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: hero icons from squares, animated</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0b0b0c; --paper: #f2f1ee; --line-d: #0000001f;
+    --margin: 2rem; --gutter: 2rem; --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: #111113; font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { padding: 2rem var(--margin); display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+  header h1 { font-weight: 370; font-size: 1.75rem; letter-spacing: -.03em; }
+  header p { color: #55555a; max-width: 46rem; margin-top: .5rem; }
+  button { font: inherit; font-size: .8125rem; border: 1px solid #111113; background: none; border-radius: 99rem; padding: .5rem 1.1rem; cursor: pointer; white-space: nowrap; }
+  button:hover { background: #111113; color: var(--paper); }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); row-gap: 3rem; padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b70; }
+  .num { font-family: var(--mono); font-size: .75rem; color: #6b6b70; }
+  section { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line-d); }
+  section > .label { display: block; padding-inline: var(--margin); margin-bottom: 1.5rem; }
+  .dark { background: var(--ink); color: var(--paper); border: 0; }
+  .dark .label, .dark .num { color: #8a8a8e; }
+  .cell { cursor: default; }
+  .cell .ic { width: 100%; max-width: 12rem; aspect-ratio: 1; display: block; margin: 1.25rem 0; }
+  .cell h3 { font-weight: 400; font-size: 1.125rem; letter-spacing: -.02em; }
+  .cell p { color: #55555a; font-size: .875rem; max-width: 19rem; margin-top: .3rem; }
+  .dark .cell p { color: #a3a3a8; }
+  .facts { border-top: 1px solid var(--line-d); }
+  .fact { padding: 1.75rem 1.5rem 0 0; }
+  .fact .ic { width: 3.5rem; height: 3.5rem; display: block; margin: 1.25rem 0; }
+  .fact strong { display: block; font-weight: 400; font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: .5rem; }
+  .fact p { color: #55555a; font-size: .875rem; max-width: 16rem; }
+  .ic { --k: #111113; --g: #b4b3ad; --o: #ff5b1f; --p: #ffc7a6; --y: #ffb040; --d: #cf3a06; --w: #ffffff; overflow: visible; }
+  .dark .ic { --k: #f2f1ee; --g: #5a5a62; --w: #0b0b0c; }
+  /* each shape is its own layer, so moving it never re-runs the grain filter: the browser just moves a picture */
+  .ic { display: block; position: relative; }
+  .ic .L, .ic .W, .ic .B { position: absolute; inset: 0; will-change: transform, opacity; }
+  .ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  /* hidden until the icon plays, so nothing flashes in its final state first */
+  .js .ic:not(.played) .L { opacity: 0; }
+  @media (max-width: 47.9375rem) { .grid4 { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header>
+  <div>
+    <h1>Hero icons: squares, animated</h1>
+    <p>Each icon plays once as it comes into view. Hover a large one to play it again.</p>
+  </div>
+  <button id="replay" type="button">Replay all</button>
+</header>
+
+<section>
+  <span class="label">In place: the hero's four points</span>
+  <div class="grid4 facts">
+    <div class="fact"><span class="num">01</span><i data-ic="founder"></i><strong>Founder-led</strong><p>You brief the person who designs and builds it.</p></div>
+    <div class="fact"><span class="num">02</span><i data-ic="launch"></i><strong>Strategy to launch</strong><p>Brand, website and imagery, all in one studio.</p></div>
+    <div class="fact"><span class="num">03</span><i data-ic="ai"></i><strong>AI-enabled</strong><p>Deeper research and faster rounds. The judgement stays with us.</p></div>
+    <div class="fact"><span class="num">04</span><i data-ic="after"></i><strong>After launch</strong><p>We keep working on the site with you, month by month.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Large, on paper</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="founder"></i><h3>Founder-led</h3><p>The outer square lands, the diamond turns in inside it, and the orange centre arrives last: straight to the person at the middle.</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="launch"></i><h3>Strategy to launch</h3><p>One whole square forms, holds for a beat, then the cut opens and the orange half lifts away.</p></div>
+    <div class="cell"><span class="num">03</span><i data-ic="ai"></i><h3>AI-enabled</h3><p>A square, and a second square on top of it that turns 45°. The orange points open out and the spark forms.</p></div>
+    <div class="cell"><span class="num">04</span><i data-ic="after"></i><h3>After launch</h3><p>The frame lands, then each square inside it turns further than the last before settling.</p></div>
+  </div>
+</section>
+
+<section class="dark">
+  <span class="label">Large, on ink</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="founder"></i><h3>Founder-led</h3></div>
+    <div class="cell"><span class="num">02</span><i data-ic="launch"></i><h3>Strategy to launch</h3></div>
+    <div class="cell"><span class="num">03</span><i data-ic="ai"></i><h3>AI-enabled</h3></div>
+    <div class="cell"><span class="num">04</span><i data-ic="after"></i><h3>After launch</h3></div>
+  </div>
+</section>
+
+<script>
+  // shapes are point lists on the 48-unit grid
+  const poly = pts => pts;
+  const rect = (x, y, w, h = w) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const sq = (cx, cy, s, deg = 0) => {
+    const a = deg * Math.PI / 180, h = s / 2;
+    return [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) =>
+      [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
+  };
+  const path = pts => 'M' + pts.map(p => p.map(n => +n.toFixed(2)).join(' ')).join('L') + 'Z';
+  const pct = pts => `polygon(${pts.map(([x, y]) => `${+(x / .48).toFixed(3)}% ${+(y / .48).toFixed(3)}%`).join(',')})`;
+
+  // shapes are drawn in their final place; `id` names the part the timeline moves.
+  // `within` clips a shape to another (the overlap); `wid` lets that clip move with the part it belongs to.
+  const ICONS = {
+    founder: { label: 'Founder-led', shapes: [
+      { id: 'frame', d: rect(4, 4, 40),           base: 'g', blobs: [[4, 4, 12, 'w'], [44, 44, 12, 'p']] },
+      { id: 'turn',  d: sq(24, 24, 28.28, 45),    base: 'k', blobs: [[24, 24, 11, 'o'], [4, 24, 7, 'g']] },
+      { id: 'core',  d: rect(14, 14, 20),         base: 'o', blobs: [[14, 14, 7, 'y'], [34, 34, 8, 'd']] },
+    ] },
+    launch: { label: 'Strategy to launch', shapes: [
+      { id: 'plan', d: poly([[4, 10], [4, 44], [38, 44]]), base: 'g', blobs: [[4, 44, 12, 'w'], [20, 30, 9, 'p']] },
+      { id: 'lift', d: poly([[10, 4], [44, 4], [44, 38]]), base: 'o', blobs: [[44, 4, 12, 'd'], [26, 18, 9, 'y']] },
+    ] },
+    ai: { label: 'AI-enabled', shapes: [
+      { id: 'base', d: sq(24, 24, 29),     base: 'k', blobs: [[10, 10, 9, 'g'], [38, 38, 9, 'g']] },
+      { id: 'turn', d: sq(24, 24, 29, 45), base: 'o', blobs: [[24, 4, 8, 'y'], [44, 24, 8, 'd']] },
+      { id: 'turn', d: sq(24, 24, 29, 45), within: sq(24, 24, 29), wid: 'base', base: 'p', blobs: [[24, 24, 9, 'o'], [12, 30, 7, 'w']] },
+    ] },
+    after: { label: 'After launch', shapes: [
+      { id: 'outer', d: sq(24, 24, 38, 0),  base: 'g', blobs: [[5, 5, 10, 'w'], [43, 43, 10, 'p']] },
+      { id: 'mid',   d: sq(24, 24, 28, 15), base: 'p', blobs: [[38, 36, 9, 'o'], [10, 12, 8, 'w']] },
+      { id: 'inner', d: sq(24, 24, 17, 30), base: 'o', blobs: [[17, 17, 5, 'y'], [31, 31, 6, 'd']] },
+    ] },
+  };
+
+  // per shape: a layer (.L) holding the flat shape, and inside it a second layer (.B) holding the shading,
+  // so the shading can fade in on its own. An overlap sits in a wrapper (.W) clipped to the other shape.
+  let uid = 0;
+  const svg = (d, inner) => { const id = `c${uid++}`;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g></svg>`; };
+  const build = key => {
+    const { label, shapes } = ICONS[key];
+    const body = shapes.map(s => {
+      const d = path(s.d);
+      const blobs = s.blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--${c})" filter="url(#melt)"/>`).join('');
+      const layer = `<div class="L" data-s="${s.id}">${svg(d, `<path d="${d}" style="fill:var(--${s.base})"/>`)}<div class="B">${svg(d, blobs)}</div></div>`;
+      return s.within ? `<div class="W" data-w="${s.wid}" style="clip-path:${pct(s.within)}">${layer}</div>` : layer;
+    }).join('');
+    return `<span class="ic" data-key="${key}" role="img" aria-label="${label}">${body}</span>`;
+  };
+  document.querySelectorAll('[data-ic]').forEach(i => { i.outerHTML = build(i.dataset.ic); });
+
+  // ---- motion ----
+  // one soft curve for arrivals (quick to start, a long gentle settle), one even curve for moves between held states.
+  // transform and opacity run as separate animations, so a shape is fully visible early and then just glides.
+  const EASE = 'cubic-bezier(.22, 1, .36, 1)';
+  const GLIDE = 'cubic-bezier(.65, 0, .35, 1)';
+
+  const move = (els, from, dur, delay) => [...els].flatMap(el => [
+    el.animate([{ transform: from }, { transform: 'none' }], { duration: dur, delay, easing: EASE, fill: 'both' }),
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * .4, delay, easing: 'ease-out', fill: 'both' }),
+  ]);
+  // the shading fades up inside each shape once it has mostly arrived
+  const shade = (els, delay) => [...els].map(el => el.querySelector('.B').animate(
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay, easing: 'ease-in-out', fill: 'both' }));
+
+  const TIMELINES = {
+    founder: q => [
+      move(q('frame'), 'scale(.86)', 1700, 0),
+      move(q('turn'),  'rotate(-45deg) scale(.6)', 2000, 180),
+      move(q('core'),  'rotate(45deg) scale(.4)', 2000, 420),
+      shade(q('frame'), 300), shade(q('turn'), 600), shade(q('core'), 900),
+    ],
+    // one whole square forms (the orange half sits back in the cut), holds, then glides away along the diagonal
+    launch: q => [
+      move(q('plan'), 'scale(.88)', 1600, 0),
+      [...q('lift')].flatMap(el => [
+        el.animate([
+          { transform: 'translate(-12.5%, 12.5%) scale(.88)', easing: EASE },
+          { transform: 'translate(-12.5%, 12.5%)', offset: .45, easing: GLIDE },
+          { transform: 'none' },
+        ], { duration: 2900, fill: 'both' }),
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 640, easing: 'ease-out', fill: 'both' }),
+      ]),
+      shade(q('plan'), 300), shade(q('lift'), 1200),
+    ],
+    // the top square starts exactly over the base (all overlap), then turns to a diamond and the points open out
+    ai: q => [
+      move([...q('base'), ...q('base', 'w')], 'scale(.86)', 1700, 0),
+      [...q('turn')].flatMap(el => [
+        el.animate([
+          { transform: 'rotate(-45deg)' },
+          { transform: 'rotate(-45deg)', offset: .3, easing: GLIDE },
+          { transform: 'none' },
+        ], { duration: 2600, delay: 150, fill: 'both' }),
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 150, easing: 'ease-out', fill: 'both' }),
+      ]),
+      shade(q('base'), 300), shade(q('turn'), 1100),
+    ],
+    after: q => [
+      move(q('outer'), 'scale(.86)', 1700, 0),
+      move(q('mid'),   'rotate(-45deg) scale(.7)', 2200, 200),
+      move(q('inner'), 'rotate(-90deg) scale(.5)', 2400, 400),
+      shade(q('outer'), 300), shade(q('mid'), 650), shade(q('inner'), 1000),
+    ],
+  };
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const live = new WeakMap();
+  const play = (svg, onlyIfDone) => {
+    const prev = live.get(svg) || [];
+    if (onlyIfDone && prev.some(a => a.playState === 'running')) return;
+    prev.forEach(a => a.cancel());
+    svg.classList.add('played');
+    if (reduce) return;
+    const q = (id, attr = 's') => svg.querySelectorAll(`[data-${attr}="${id}"]`);
+    live.set(svg, TIMELINES[svg.dataset.key](q).flat(2));
+  };
+
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    // stagger the icons that share a row
+    const row = [...e.target.closest('.grid4').querySelectorAll('.ic')];
+    setTimeout(() => play(e.target), (row.indexOf(e.target) % 4) * 160);
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.ic').forEach(svg => io.observe(svg));
+
+  document.querySelectorAll('.cell').forEach(c => c.addEventListener('mouseenter', () => play(c.querySelector('.ic'), true)));
+  document.getElementById('replay').addEventListener('click', () => {
+    document.querySelectorAll('.grid4').forEach(g => g.querySelectorAll('.ic').forEach((svg, i) => setTimeout(() => play(svg), (i % 4) * 160)));
+  });
+</script>
+</body>
+</html>

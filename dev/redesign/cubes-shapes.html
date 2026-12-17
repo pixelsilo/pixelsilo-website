@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: glass cube shapes (local prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0b0c; --paper: #f2f1ee; --orange: #ff5b1f; --margin: 2rem; --gutter: 2rem;
+    --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+    --bg: var(--ink); --fg: var(--paper); --muted: #8a8a8e; --line: #ffffff1f;
+  }
+  body.light { --bg: var(--paper); --fg: var(--ink); --muted: #6b6b70; --line: #0000002b; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--fg); font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; transition: background .5s, color .5s; }
+  canvas#gl { position: fixed; inset: 0; width: 100%; height: 100vh; display: block; z-index: 0; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+  .num { font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; color: var(--muted); }
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding-top: 1.5rem; align-items: start; }
+  .seg { display: inline-flex; border: 1px solid var(--line); justify-self: start; grid-column: 4; }
+  .seg button { all: unset; cursor: pointer; font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; padding: .45rem .7rem; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  .facts { position: fixed; left: 0; right: 0; bottom: 2.5rem; z-index: 3; }
+  .facts > div { border-top: 1px solid var(--line); padding-top: 1rem; display: flex; flex-direction: column; gap: .35rem; opacity: .45; transition: border-color .4s, opacity .5s; }
+  .facts strong { font-weight: 400; font-size: 1.125rem; letter-spacing: -.01em; }
+  .facts p { color: var(--muted); font-size: .875rem; max-width: 18rem; line-height: 1.45; }
+  .facts > div.on { border-top-color: var(--orange); opacity: 1; }
+  .scroll { height: 560vh; }
+  @media (max-width: 760px) {
+    :root { --margin: 1.25rem; --gutter: 1rem; }
+    /* mobile: the shape stays centred and the facts slide underneath it */
+    .facts { display: flex; gap: 1rem; padding-inline: 14vw; transform: translateX(calc(var(--p, 0) * -1 * (72vw + 1rem))); }
+    .facts > div { flex: 0 0 72vw; }
+    .seg { grid-column: 3 / 5; justify-self: end; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body class="dark">
+<canvas id="gl"></canvas>
+<header class="grid4">
+  <span class="label">Glass cube shapes</span>
+  <div class="seg" id="mode"><button data-v="dark" aria-pressed="true">Dark</button><button data-v="light" aria-pressed="false">Light</button></div>
+</header>
+<div class="facts grid4" id="facts">
+  <div data-c="0"><span class="num">01</span><strong>Founder-led</strong><p>The person you brief is the person who builds it.</p></div>
+  <div data-c="1"><span class="num">02</span><strong>One studio</strong><p>Strategy, brand, website and imagery, on one timeline.</p></div>
+  <div data-c="2"><span class="num">03</span><strong>Fifteen years</strong><p>Leading brand and digital for Arm, Intel, Nvidia and Mubadala.</p></div>
+  <div data-c="3"><span class="num">04</span><strong>After launch</strong><p>A plan for your site, and the time to see it through.</p></div>
+</div>
+<div class="scroll"></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 200);
+// the camera looks down a little so there is a floor to catch shadows and light
+camera.position.set(0, 13, 27); camera.lookAt(0, 0, 0);
+const CAM_D = camera.position.length(), PLATE_D = CAM_D + 14;
+scene.add(camera);
+
+/* ---------- environment (same studio as the look study) ---------- */
+function makeEnv(light) {
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(20, 20, 20), new THREE.MeshBasicMaterial({ color: light ? 0x505053 : 0x1c1c20, side: THREE.BackSide })));
+  const panel = (w, h, x, y, z, ry, rx, k) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k, k), side: THREE.DoubleSide }));
+    m.position.set(x, y, z); m.rotation.set(rx, ry, 0); env.add(m);
+  };
+  panel(10, 3, 0, 9.5, 0, 0, Math.PI / 2, 9);
+  panel(0.6, 14, -9.5, 0, -2, Math.PI / 2, 0, 16);
+  panel(0.3, 14, -9.5, 0, 3, Math.PI / 2, 0, 10);
+  panel(0.8, 14, 9.5, 0, 2, -Math.PI / 2, 0, 9);
+  panel(12, 0.5, 0, 2, -9.5, 0, 0, 8);
+  panel(12, 0.25, 0, -3, -9.5, 0, 0, 5);
+  panel(5, 5, 4, -3, 9.5, Math.PI, 0, light ? 1.6 : 2.4);
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(env, 0.03).texture; pm.dispose(); return tex;
+}
+const envs = { dark: makeEnv(false), light: makeEnv(true) };
+
+function roundedCube(r = 0.022, seg = 12) {
+  const g = new THREE.BoxGeometry(1, 1, 1, seg, seg, seg);
+  const p = g.attributes.position, n = g.attributes.normal;
+  const v = new THREE.Vector3(), inner = new THREE.Vector3(), d = new THREE.Vector3();
+  const h = 0.5, f = h - r;
+  const remap = c => { const s = Math.sign(c), k = Math.abs(c) / h; return s * (k <= 0.5 ? (k / 0.5) * f : f + ((k - 0.5) / 0.5) * r); };
+  for (let i = 0; i < p.count; i++) {
+    v.set(remap(p.getX(i)), remap(p.getY(i)), remap(p.getZ(i)));
+    inner.set(THREE.MathUtils.clamp(v.x, -f, f), THREE.MathUtils.clamp(v.y, -f, f), THREE.MathUtils.clamp(v.z, -f, f));
+    d.subVectors(v, inner).normalize(); v.copy(inner).addScaledVector(d, r);
+    p.setXYZ(i, v.x, v.y, v.z); n.setXYZ(i, d.x, d.y, d.z);
+  }
+  return g;
+}
+const geo = roundedCube();
+const base = { transmission: 1, ior: 1.5, clearcoat: 1, metalness: 0, color: 0xffffff };
+const CLEAR = new THREE.MeshPhysicalMaterial({ ...base, ior: 1.75, roughness: 0.015, clearcoatRoughness: 0.03, thickness: 2.6, dispersion: 0.8 });
+const FROST = new THREE.MeshPhysicalMaterial({ ...base, ior: 1.6, roughness: 0.26, clearcoatRoughness: 0.2, thickness: 2.2 });
+
+/* ---------- backdrop plate: page colour and the column hairlines ---------- */
+const plateCanvas = document.createElement('canvas');
+const plateTex = new THREE.CanvasTexture(plateCanvas); plateTex.colorSpace = THREE.SRGBColorSpace;
+const plate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: plateTex, toneMapped: false }));
+plate.position.z = -PLATE_D; camera.add(plate);
+
+/* ---------- floor, key light and rim ---------- */
+// dark: a real floor that is black until light falls on it, so only the lit pool and the shadows show
+const floorDark = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshLambertMaterial({ color: 0x55555a, emissive: 0x0b0b0c, toneMapped: false }) /* Lambert ignores the scene environment, so unlit floor stays black */);
+// light: paper stays paper, only the shadows print onto it
+const floorLight = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.ShadowMaterial({ color: 0x1a120c, opacity: 0.22 }));
+[floorDark, floorLight].forEach(f => { f.rotation.x = -Math.PI / 2; f.receiveShadow = true; scene.add(f); });
+
+const key = new THREE.SpotLight(0xfff1e6, 0, 0, 0.24, 1, 0);       // soft warm white from above, front left
+const rim = new THREE.SpotLight(0xff5b1f, 0, 0, 0.26, 1, 0);       // orange key from behind right, rakes across the floor
+[key, rim].forEach(l => {
+  l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.bias = -0.0004; l.shadow.normalBias = 0.02;
+  l.shadow.intensity = 0.55; // glass lets light through, so its shadows are never solid
+  scene.add(l, l.target);
+});
+rim.shadow.intensity = 0.4;
+window.__cubes = { key, rim, floorDark, floorLight, scene };
+let mode = 'dark';
+const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+function cols(W) {
+  const cs = getComputedStyle(document.documentElement);
+  const m = parseFloat(cs.getPropertyValue('--margin')) * remPx(), g = parseFloat(cs.getPropertyValue('--gutter')) * remPx();
+  const cw = (W - 2 * m - 3 * g) / 4;
+  return { m, g, cw, x: i => m + i * (cw + g) };
+}
+function drawPlate() {
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio, 2);
+  plateCanvas.width = W * dpr; plateCanvas.height = H * dpr;
+  const c = plateCanvas.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const light = mode === 'light';
+  c.fillStyle = light ? '#f2f1ee' : '#0b0b0c'; c.fillRect(0, 0, W, H);
+  const k = cols(W);
+  c.fillStyle = light ? 'rgba(0,0,0,.14)' : 'rgba(255,255,255,.11)';
+  for (let i = 0; i < 4; i++) c.fillRect(Math.round(k.x(i)), 0, 1, H);
+  c.fillRect(Math.round(k.x(3) + k.cw), 0, 1, H);
+  c.fillStyle = light ? 'rgba(0,0,0,.06)' : 'rgba(255,255,255,.05)';
+  for (let y = H * 0.125; y < H; y += H * 0.0625) c.fillRect(0, Math.round(y), W, 1);
+  plateTex.needsUpdate = true;
+}
+
+/* ---------- the 27 cubes and the four formations ---------- */
+const N = 27, GAP = 1.12;
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const rig = new THREE.Group(); scene.add(rig);
+
+// One studio: 3 x 3 x 3, the checkerboard decides clear or frosted
+const ONE = [];
+for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) ONE.push(V(i * 1.035, j * 1.035, l * 1.035));
+
+// Founder-led: a pixel arrow two cubes deep, the tip leads, five followers trail the shaft
+const ARROW = [];
+const px = [[3, 0], [2, 1], [2, -1], [1, 2], [1, -2], [2, 0], [1, 0], [0, 0], [-1, 0], [-2, 0], [-3, 0]];
+const AX = 2.2; // centre the arrow and its followers
+px.forEach(([x, y]) => ARROW.push(V((x + AX) * GAP, y * GAP, 0.55)));
+px.forEach(([x, y]) => ARROW.push(V((x + AX) * GAP, y * GAP, -0.55)));
+for (let t = 0; t < 5; t++) ARROW.push(V((-4.4 - t * 1.25 + AX) * GAP, Math.sin(t * 1.3) * 0.3, 0));
+const leaders = new Set([0, 11]); // the two tip cubes
+
+// Fifteen years: a long rising line that slides past as you scroll
+const LINE = (k, c) => { const d = k - c; return V(d * 1.45, d * 0.62, -Math.abs(d) * 0.35); };
+
+// After launch: a rising stair, columns of 2 to 7, built cube by cube
+const STAIR = []; const stairOrder = [];
+for (let i = 0; i < 6; i++) for (let h = 0; h < i + 2; h++) STAIR.push(V((i - 2.5) * GAP, (h - 3) * GAP, 0));
+STAIR.forEach((p, k) => stairOrder.push(k)); // already bottom-up, left to right
+
+// Scatter for the opening
+const rnd = (a => () => (a = (a * 16807) % 2147483647) / 2147483647)(7);
+const SCATTER = Array.from({ length: N }, () => V((rnd() - 0.5) * 22, (rnd() - 0.5) * 14, (rnd() - 0.5) * 10 - 4));
+
+// which cube goes where: map by index; ONE order is sorted so arrow neighbours stay neighbours
+const cubes = Array.from({ length: N }, (_, k) => {
+  const o = ONE[k];
+  const frosted = ((Math.round(o.x) + Math.round(o.y) + Math.round(o.z)) & 1) === 1 && !leaders.has(k);
+  const m = new THREE.Mesh(geo, frosted ? FROST : CLEAR);
+  m.castShadow = true;
+  m.userData = { axis: V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize(), seed: rnd() * 10 };
+  rig.add(m); return m;
+});
+
+/* ---------- layout ---------- */
+let unit = 1, h0 = 1, w0 = 1;
+let mobile = false, colX = [0, 0, 0, 0], rigY = 0;
+const facts = document.getElementById('facts');
+function layout() {
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+  h0 = 2 * CAM_D * t; w0 = h0 * camera.aspect;
+  const hp = 2 * PLATE_D * t; plate.scale.set(hp * camera.aspect, hp, 1);
+  const k = cols(W); mobile = W < 760;
+  colX = [0, 1, 2, 3].map(i => mobile ? 0 : ((k.x(i) + k.cw / 2) / W - 0.5) * w0);
+  if (!mobile) colX[0] += (k.cw * 0.3) / W * w0; // the arrow's followers trail left, so nudge it in from the edge
+  rigY = mobile ? h0 * 0.1 : h0 * 0.06;
+  const avail = mobile ? w0 * 0.62 : (k.cw * 1.15) / W * w0;
+  unit = Math.min(avail / 13, h0 / 22);
+  rig.scale.setScalar(unit);
+  drawPlate();
+}
+
+/* ---------- scroll progress ---------- */
+let P = 0, Pt = 0;
+const onScroll = () => { const max = document.documentElement.scrollHeight - innerHeight; Pt = 3.35 * Math.min(1, scrollY / Math.max(1, max)); };
+addEventListener('scroll', onScroll, { passive: true });
+
+const chs = document.querySelectorAll('.copy .ch'), fs = document.querySelectorAll('#facts > div');
+let active = -1;
+function setActive(c) {
+  if (c === active) return; active = c;
+  chs.forEach(e => e.classList.toggle('on', +e.dataset.c === c));
+  fs.forEach(e => e.classList.toggle('on', +e.dataset.c === c));
+}
+
+function setMode(m) {
+  mode = m; document.body.className = m; scene.environment = envs[m];
+  // glass on black is all reflection, so dark mode gets brighter reflections
+  CLEAR.envMapIntensity = m === 'dark' ? 2.6 : 1; FROST.envMapIntensity = m === 'dark' ? 2.2 : 1;
+  renderer.toneMappingExposure = m === 'dark' ? 1.15 : 1;
+  floorDark.visible = m === 'dark'; floorLight.visible = m === 'light';
+  key.intensity = m === 'dark' ? 4 : 1.4;
+  rim.intensity = m === 'dark' ? 4 : 3.2;
+  drawPlate();
+}
+document.getElementById('mode').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  setMode(b.dataset.v);
+});
+setMode(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+document.querySelectorAll('#mode button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === mode));
+
+const pointer = new THREE.Vector2();
+addEventListener('pointermove', e => pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- motion helpers ---------- */
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const sstep = (a, b, x) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+// staggered blend: each cube starts a little later than the one before it in `order`
+const stag = (f, rank, spread) => ease(clamp01((f - spread * rank / (N - 1)) / (1 - spread)));
+
+// order for each transition
+const arrowRank = new Array(N); { // intro: tip first, then outwards along the shaft, followers last
+  const order = [...Array(N).keys()].sort((a, b) => ARROW[b].x - ARROW[a].x);
+  order.forEach((k, r) => arrowRank[k] = r);
+}
+const oneRank = arrowRank; // the leader arrives in the cube first too
+const lineRank = [...Array(N).keys()]; // along the line
+const stairRank = new Array(N); stairOrder.forEach((k, r) => stairRank[k] = r);
+
+// the camera already looks down, so the rig only needs a small tilt of its own
+const groupRot = [V(0.12, -0.5, 0), V(0.22, -0.7, 0), V(0.05, -0.35, 0), V(0.1, -0.55, 0)];
+
+const a = new THREE.Vector3(), b = new THREE.Vector3(), q = new THREE.Quaternion(), e3 = new THREE.Euler();
+const clock = new THREE.Clock();
+const box = new THREE.Box3(); let floorY = null;
+let intro = reduce ? 1 : 0;
+
+function frame() {
+  const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+  P += (Pt - P) * (reduce ? 1 : 0.09);
+  intro = Math.min(1, intro + dt / 2.6);
+  setActive(Math.min(3, Math.max(0, Math.round(P - 0.05))));
+
+  // blend weights between formations
+  const f01 = sstep(0.2, 0.85, P), f12 = sstep(1.2, 1.85, P), f23 = sstep(2.15, 3.0, P);
+  const c = 3 + clamp01((P - 1.2) / 1.8) * 20; // where the timeline is centred
+
+  cubes.forEach((m, k) => {
+    // 0: scatter -> arrow on load, with a leading wave along the shaft
+    a.copy(SCATTER[k]).lerp(ARROW[k], stag(intro, arrowRank[k], 0.55));
+    if (!reduce) a.y += Math.sin(t * 1.4 - ARROW[k].x * 0.45) * 0.09 * (1 - f01);
+    if (!reduce && k >= 22) a.x += Math.sin(t * 0.9 + k) * 0.18 * (1 - f01);
+    // 1: arrow -> one cube
+    b.copy(ONE[k]); a.lerp(b, stag(f01, oneRank[k], 0.5));
+    // 2: one cube -> long line
+    b.copy(LINE(k, c)); a.lerp(b, stag(f12, lineRank[k], 0.45));
+    // 3: line -> stair, built one cube at a time
+    b.copy(STAIR[k]); const s3 = stag(f23, stairRank[k], 0.85); a.lerp(b, s3);
+    m.position.copy(a);
+
+    // scale: the line fades out at its far ends, the stair grows cube by cube
+    const lineVis = 1 - sstep(5, 9, Math.abs(k - c));
+    const s = Math.max(0.0001, THREE.MathUtils.lerp(THREE.MathUtils.lerp(1, lineVis, f12), 1, s3));
+    m.scale.setScalar(s * 0.96);
+
+    // a tumble while a cube is in flight, square when it lands
+    const flight = Math.sin(Math.PI * stag(intro, arrowRank[k], 0.55)) + Math.sin(Math.PI * stag(f01, oneRank[k], 0.5))
+      + Math.sin(Math.PI * stag(f12, lineRank[k], 0.45)) + Math.sin(Math.PI * s3);
+    q.setFromAxisAngle(m.userData.axis, reduce ? 0 : flight * 1.4);
+    m.quaternion.copy(q);
+  });
+
+  // the whole rig: angle per formation, a slow turn for the one cube, a lean toward the pointer
+  a.copy(groupRot[0]).lerp(groupRot[1], f01).lerp(groupRot[2], f12).lerp(groupRot[3], f23);
+  const turn = reduce ? 0 : t * 0.25 * f01 * (1 - f12);
+  e3.set(a.x - pointer.y * 0.12, a.y + turn + pointer.x * 0.2, 0);
+  rig.rotation.copy(e3);
+  // travel: the shape moves above each fact as it changes form
+  const x = colX[0] + (colX[1] - colX[0]) * f01 + (colX[2] - colX[1]) * f12 + (colX[3] - colX[2]) * f23;
+  rig.position.set(x, rigY + (reduce ? 0 : Math.sin(t * 0.7) * unit * 0.25), 0);
+  if (mobile) facts.style.setProperty('--p', (f01 + f12 + f23).toFixed(4));
+  // floor under the shape, lights travel with it
+  // the floor follows the bottom of whatever shape the cubes are in, so they sit just above it
+  box.setFromObject(rig);
+  floorY += ((box.min.y - unit * 0.6) - floorY) * (floorY === null ? 1 : 0.08);
+  const fy = floorY;
+  floorDark.position.y = floorLight.position.y = fy;
+  key.position.set(x - unit * 9, fy + unit * 22, unit * 10); key.target.position.set(x, fy, 0);
+  rim.position.set(x + unit * 10, fy + unit * 16, -unit * 10); rim.target.position.set(x - unit * 1.5, fy, unit * 1.5);
+  key.shadow.camera.near = rim.shadow.camera.near = unit * 4; key.shadow.camera.far = rim.shadow.camera.far = unit * 60; key.shadow.camera.updateProjectionMatrix(); rim.shadow.camera.updateProjectionMatrix();
+
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+addEventListener('resize', layout);
+layout(); onScroll(); P = Pt;
+frame();
+</script>
+</body>
+</html>

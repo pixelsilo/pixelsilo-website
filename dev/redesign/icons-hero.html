@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: hero icons, simple and abstract</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0b0b0c; --paper: #f2f1ee; --orange: #ff5b1f; --line-d: #0000001f; --line: #ffffff1f;
+    --margin: 2rem; --gutter: 2rem; --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: #111113; font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { padding: 2rem var(--margin); }
+  header h1 { font-weight: 370; font-size: 1.75rem; letter-spacing: -.03em; }
+  header p { color: #55555a; max-width: 46rem; margin-top: .5rem; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b70; }
+  .num { font-family: var(--mono); font-size: .75rem; color: #6b6b70; }
+  section { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line-d); }
+  section > .label { display: block; padding-inline: var(--margin); margin-bottom: 1.5rem; }
+  .dark { background: var(--ink); color: var(--paper); border: 0; }
+  .dark .label, .dark .num { color: #8a8a8e; }
+  .cell .ic { width: 100%; max-width: 12rem; aspect-ratio: 1; display: block; margin: 1.25rem 0; }
+  .cell h3 { font-weight: 400; font-size: 1.125rem; letter-spacing: -.02em; }
+  .cell p { color: #55555a; font-size: .875rem; max-width: 19rem; margin-top: .3rem; }
+  .dark .cell p { color: #a3a3a8; }
+  /* the hero's four points, as they would sit on the page */
+  .facts { border-top: 1px solid var(--line-d); padding-top: 0; }
+  .fact { padding: 1.75rem 1.5rem 0 0; }
+  .fact .ic { width: 3.5rem; height: 3.5rem; display: block; margin: 1.25rem 0; }
+  .fact strong { display: block; font-weight: 400; font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: .5rem; }
+  .fact p { color: #55555a; font-size: .875rem; max-width: 16rem; }
+  .ic { --k: #111113; --g: #b4b3ad; --o: #ff5b1f; --p: #ffc7a6; --y: #ffb040; --d: #cf3a06; --w: #ffffff; overflow: visible; }
+  .dark .ic { --k: #f2f1ee; --g: #5a5a62; --w: #0b0b0c; }
+  @media (max-width: 47.9375rem) { .grid4 { grid-template-columns: 1fr 1fr; row-gap: 2.5rem; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header>
+  <h1>Hero icons: simple and abstract</h1>
+  <p>Two or three shapes each, built on the same 48-unit grid with the same mass, so the four sit evenly in a row. Each keeps the idea of the concept it came from, without drawing the object.</p>
+</header>
+
+<section>
+  <span class="label">In place: the hero's four points</span>
+  <div class="grid4 facts">
+    <div class="fact"><span class="num">01</span><i data-ic="founder"></i><strong>Founder-led</strong><p>You brief the person who designs and builds it.</p></div>
+    <div class="fact"><span class="num">02</span><i data-ic="launch"></i><strong>Strategy to launch</strong><p>Brand, website and imagery, all in one studio.</p></div>
+    <div class="fact"><span class="num">03</span><i data-ic="ai"></i><strong>AI-enabled</strong><p>Deeper research and faster rounds. The judgement stays with us.</p></div>
+    <div class="fact"><span class="num">04</span><i data-ic="after"></i><strong>After launch</strong><p>We keep working on the site with you, month by month.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Large, on paper</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="founder"></i><h3>Founder-led</h3><p>Two blocks, the brief and the build, joined by one unbroken orange band. From "Direct line".</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="launch"></i><h3>Strategy to launch</h3><p>A grey square (the plan) and the orange slope that rises out of it to a point (the launch). From "Plan to path".</p></div>
+    <div class="cell"><span class="num">03</span><i data-ic="ai"></i><h3>AI-enabled</h3><p>The AI sparkle in ink, and beside it one small orange point: the judgement call. From "Guided".</p></div>
+    <div class="cell"><span class="num">04</span><i data-ic="after"></i><h3>After launch</h3><p>Three rising columns, grey, peach and orange: better each month. From "Month by month".</p></div>
+  </div>
+</section>
+
+<section class="dark">
+  <span class="label">Large, on ink</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="founder"></i><h3>Founder-led</h3></div>
+    <div class="cell"><span class="num">02</span><i data-ic="launch"></i><h3>Strategy to launch</h3></div>
+    <div class="cell"><span class="num">03</span><i data-ic="ai"></i><h3>AI-enabled</h3></div>
+    <div class="cell"><span class="num">04</span><i data-ic="after"></i><h3>After launch</h3></div>
+  </div>
+</section>
+
+<script>
+  const circ = (cx, cy, r) => `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0z`;
+  const star = (cx, cy, r, k = .16) => `M${cx} ${cy - r}Q${cx + r * k} ${cy - r * k} ${cx + r} ${cy}Q${cx + r * k} ${cy + r * k} ${cx} ${cy + r}Q${cx - r * k} ${cy + r * k} ${cx - r} ${cy}Q${cx - r * k} ${cy - r * k} ${cx} ${cy - r}Z`;
+  const rr = (x, y, w, h, r) => `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+
+  // each icon: a few shapes, each with a flat base colour and the colours that melt into it from its neighbours
+  const ICONS = {
+    founder: { label: 'Founder-led', shapes: [
+      { d: rr(4, 4, 20, 20, 3),  base: 'k', blobs: [[24, 24, 9, 'o'], [4, 4, 7, 'g']] },
+      { d: rr(24, 24, 20, 20, 3), base: 'p', blobs: [[24, 24, 10, 'o'], [44, 44, 8, 'w']] },
+      { d: 'M16 13.5l18.5 18.5-2.5 2.5L13.5 16z', base: 'o', blobs: [[16, 16, 5, 'y'], [32, 32, 5, 'd']] },
+    ] },
+    launch: { label: 'Strategy to launch', shapes: [
+      { d: rr(4, 26, 18, 18, 3), base: 'g', blobs: [[22, 26, 8, 'p']] },
+      { d: 'M22 44V26L44 4v40z', base: 'o', blobs: [[22, 40, 12, 'p'], [44, 6, 9, 'd']] },
+    ] },
+    ai: { label: 'AI-enabled', shapes: [
+      { d: star(20, 24, 17), base: 'k', blobs: [[34, 30, 10, 'o'], [8, 14, 7, 'g']] },
+      { d: circ(39, 10, 5), base: 'o', blobs: [[37, 8, 3, 'y'], [42, 13, 3, 'd']] },
+    ] },
+    after: { label: 'After launch', shapes: [
+      { d: rr(4, 30, 11, 14, 5.5),  base: 'g', blobs: [[15, 30, 6, 'w']] },
+      { d: rr(18.5, 18, 11, 26, 5.5), base: 'p', blobs: [[29, 20, 8, 'o']] },
+      { d: rr(33, 4, 11, 40, 5.5),  base: 'o', blobs: [[38, 4, 9, 'y'], [44, 44, 9, 'd']] },
+    ] },
+  };
+  let uid = 0;
+  const build = key => {
+    const { label, shapes } = ICONS[key];
+    const body = shapes.map(s => {
+      const id = `c${uid++}`;
+      const blobs = s.blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--${c})" filter="url(#melt)"/>`).join('');
+      return `<clipPath id="${id}"><path d="${s.d}"/></clipPath><g clip-path="url(#${id})"><path d="${s.d}" style="fill:var(--${s.base})"/>${blobs}</g>`;
+    }).join('');
+    return `<svg class="ic" viewBox="0 0 48 48" role="img" aria-label="${label}">${body}</svg>`;
+  };
+  document.querySelectorAll('[data-ic]').forEach(i => { i.outerHTML = build(i.dataset.ic); });
+</script>
+</body>
+</html>

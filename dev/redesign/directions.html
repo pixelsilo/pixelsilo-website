@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO homepage: two directions (throwaway mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Newsreader:opsz,wght@6..72,300;6..72,400&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html { font-size: 16px; }
+  body { font-family: Geist, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  a { color: inherit; text-decoration: none; }
+
+  /* switcher (not part of the design) */
+  .switch { position: fixed; z-index: 10; bottom: 1.25rem; left: 50%; transform: translateX(-50%);
+    display: flex; gap: .25rem; padding: .25rem; border-radius: 2rem; background: #1d1d1f; box-shadow: 0 .5rem 2rem rgba(0,0,0,.35); }
+  .switch button { font: 500 .8125rem Geist, sans-serif; color: #b9b9bd; background: none; border: 0; padding: .6rem 1.1rem; border-radius: 2rem; cursor: pointer; }
+  .switch button[aria-pressed="true"] { background: #f4f3ef; color: #111; }
+  .dir { display: none; }
+  .dir.is-on { display: block; }
+
+  .wrap { max-width: 82rem; margin: 0 auto; padding: 0 2.5rem; }
+  .label { font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; }
+  nav { display: flex; justify-content: space-between; align-items: center; padding: 1.75rem 0; font-size: .875rem; }
+  nav .links { display: flex; gap: 2.5rem; }
+  .logo { font-weight: 500; letter-spacing: .08em; }
+
+  /* ───────── A: evolved ───────── */
+  .a { background: #0b0b0c; color: #f2f1ee; }
+  .a .muted { color: #8b8b90; }
+  .a .line { border-top: 1px solid #26262a; }
+  .a .hero { min-height: 100vh; display: flex; flex-direction: column; }
+  .a .hero-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 2.5rem; padding-bottom: 4rem; }
+  .a h1 { font-weight: 400; font-size: clamp(3.5rem, 7vw, 6.5rem); line-height: .98; letter-spacing: -.035em; }
+  .a .sub { max-width: 26rem; margin-top: 2rem; font-size: 1.125rem; line-height: 1.5; color: #b9b9bd; }
+  .a .form-slot { position: relative; height: 70vh; display: grid; place-items: center; }
+  .a .form { width: 38%; height: 78%; border-radius: 50% 50% 48% 52% / 30% 30% 70% 70%;
+    background: radial-gradient(120% 90% at 30% 20%, #e9e7e1 0%, #8d8c88 28%, #2a2a2c 62%, #0b0b0c 100%);
+    box-shadow: 0 4rem 6rem -2rem rgba(0,0,0,.9); }
+  .a .form-slot .label { position: absolute; bottom: 0; right: 0; }
+  .a .hero-foot { display: flex; justify-content: space-between; padding: 1.25rem 0 1.75rem; }
+  .a section { padding-block: 9rem; }
+  .a h2 { font-weight: 400; font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.05; letter-spacing: -.025em; max-width: 44rem; }
+  .a .three { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 6rem; }
+  .a .three > div { padding: 2rem 2.5rem 0 0; border-top: 1px solid #26262a; }
+  .a .three h3 { font-weight: 400; font-size: 1.375rem; margin: 1.5rem 0 .75rem; }
+  .a .three p { color: #8b8b90; line-height: 1.55; max-width: 20rem; }
+  .a .proof { display: grid; grid-template-columns: 7fr 5fr; gap: 4rem; align-items: end; margin-top: 5rem; }
+  .a .proof .pic { aspect-ratio: 4 / 3; overflow: hidden; filter: grayscale(.35); }
+  .a .proof blockquote { font-size: 1.625rem; line-height: 1.35; letter-spacing: -.01em; }
+  .a .proof cite { display: block; margin-top: 2rem; font-style: normal; }
+  .a .others { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; margin-top: 2.5rem; }
+  .a .others .pic { aspect-ratio: 16 / 10; overflow: hidden; filter: grayscale(.35); }
+  .a .others p { margin-top: 1rem; display: flex; justify-content: space-between; }
+  .a .end h2 { max-width: 52rem; }
+  .a .end .mail { display: inline-block; margin-top: 3rem; font-size: 1.5rem; border-bottom: 1px solid #f2f1ee; padding-bottom: .25rem; }
+
+  /* ───────── B: clean break ───────── */
+  .b { background: #f4f1ea; color: #17191c; }
+  .b .serif { font-family: Newsreader, Georgia, serif; font-weight: 300; }
+  .b .muted { color: #6f6d66; }
+  .b .line { border-top: 1px solid #d9d4c8; }
+  .b nav { border-bottom: 1px solid #d9d4c8; }
+  .b .hero { padding: 9rem 0 5rem; text-align: center; }
+  .b h1 { font-family: Newsreader, Georgia, serif; font-weight: 300; font-size: clamp(3.5rem, 7.5vw, 7rem); line-height: 1; letter-spacing: -.02em; }
+  .b h1 em { font-style: italic; }
+  .b .sub { max-width: 30rem; margin: 2.25rem auto 0; font-size: 1.125rem; line-height: 1.55; color: #4c4a45; }
+  .b .plate { margin-top: 5rem; height: 72vh; overflow: hidden; position: relative; background: #1b1d21; display: grid; place-items: center; }
+  .b .plate .form { width: 16%; height: 74%; border-radius: 50% 50% 48% 52% / 30% 30% 70% 70%;
+    background: radial-gradient(120% 90% at 30% 20%, #f6efe0 0%, #b9a88a 26%, #4a4338 60%, #1b1d21 100%); }
+  .b .plate .label { position: absolute; left: 1.5rem; bottom: 1.25rem; color: #a9a59a; }
+  .b section { padding-block: 9rem; }
+  .b h2 { font-family: Newsreader, Georgia, serif; font-weight: 300; font-size: clamp(2.5rem, 4.4vw, 4rem); line-height: 1.06; letter-spacing: -.015em; }
+  .b .cond { display: grid; grid-template-columns: 5fr 7fr; gap: 5rem; }
+  .b .cond ol { list-style: none; padding: 0; }
+  .b .cond li { display: grid; grid-template-columns: 4rem 1fr; padding: 2rem 0; border-top: 1px solid #d9d4c8; }
+  .b .cond li:last-child { border-bottom: 1px solid #d9d4c8; }
+  .b .cond h3 { font-family: Newsreader, Georgia, serif; font-weight: 400; font-size: 1.625rem; }
+  .b .cond p { margin-top: .5rem; color: #4c4a45; line-height: 1.55; max-width: 28rem; }
+  .b .case { margin-top: 5rem; }
+  .b .case .pic { aspect-ratio: 21 / 9; overflow: hidden; }
+  .b .case .meta { display: grid; grid-template-columns: 5fr 7fr; gap: 5rem; margin-top: 2.5rem; }
+  .b .case blockquote { font-family: Newsreader, Georgia, serif; font-weight: 300; font-size: 1.75rem; line-height: 1.3; }
+  .b .case cite { display: block; margin-top: 1.5rem; font: 400 .875rem Geist, sans-serif; color: #6f6d66; }
+  .b .index { margin-top: 5rem; }
+  .b .index a { display: grid; grid-template-columns: 4rem 1fr 1fr auto; padding: 1.5rem 0; border-top: 1px solid #d9d4c8; align-items: baseline; }
+  .b .index a:last-child { border-bottom: 1px solid #d9d4c8; }
+  .b .index .name { font-family: Newsreader, Georgia, serif; font-size: 1.5rem; }
+  .b .end { text-align: center; }
+  .b .end .mail { display: inline-block; margin-top: 3rem; font-family: Newsreader, Georgia, serif; font-size: 1.75rem; border-bottom: 1px solid #17191c; }
+  footer { padding: 2rem 0 5rem; display: flex; justify-content: space-between; font-size: .8125rem; }
+</style>
+</head>
+<body>
+
+<div class="switch" role="group" aria-label="Direction">
+  <button data-dir="a" aria-pressed="true">A · Evolved</button>
+  <button data-dir="b" aria-pressed="false">B · Clean break</button>
+</div>
+
+<!-- ═════════ A ═════════ -->
+<div class="dir a is-on" id="a">
+  <div class="hero wrap">
+    <nav><span class="logo">PIXEL SILO</span><span class="links"><a>Work</a><a>Studio</a><a>Adapt</a><a>Enquiries</a></span></nav>
+    <div class="hero-main">
+      <div>
+        <h1>Perception,<br>engineered.</h1>
+        <p class="sub">Brand, web and imagery for firms whose clients check them before they call.</p>
+      </div>
+      <div class="form-slot"><div class="form"></div><span class="label muted">Stand-in for the rendered form</span></div>
+    </div>
+    <div class="hero-foot line label muted"><span>Founder-led studio</span><span>Scroll to look closer</span></div>
+  </div>
+
+  <section class="wrap">
+    <p class="label muted">Built for</p>
+    <h2 style="margin-top:1.5rem">A situation, not a sector. The business is usually better than its website.</h2>
+    <div class="three">
+      <div><span class="label muted">01</span><h3>High consequence decisions</h3><p>Capital, property, contracts, reputations. Buyers start by looking for reasons to rule you out.</p></div>
+      <div><span class="label muted">02</span><h3>Extended sales cycles</h3><p>Months of consideration, and your website is present for all of it.</p></div>
+      <div><span class="label muted">03</span><h3>Quality that's hard to communicate</h3><p>Expertise rarely announces itself. Design is how it becomes legible.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap line">
+    <p class="label muted">Selected work</p>
+    <div class="proof">
+      <div class="pic"><img src="img/eschler.webp" alt=""></div>
+      <div>
+        <blockquote>“The site now explains us clearly to allocators and managers, which our old one never did.”</blockquote>
+        <cite class="label muted">Theron de Ris CFA CAIA<br>Founder, Eschler Asset Management</cite>
+      </div>
+    </div>
+    <div class="others">
+      <div><div class="pic"><img src="img/torre.webp" alt=""></div><p><span>Torre Search</span><span class="muted">Executive search for private capital</span></p></div>
+      <div><div class="pic"><img src="img/crown.webp" alt=""></div><p><span>Crown Mayfair</span><span class="muted">London super prime property</span></p></div>
+    </div>
+  </section>
+
+  <section class="wrap line end">
+    <p class="label muted">Enquiries</p>
+    <h2 style="margin-top:1.5rem">The person you brief is the person who builds it.</h2>
+    <a class="mail">luke@pixelsilo.net</a>
+    <p class="muted" style="margin-top:1.5rem">Or send us your site and we'll show you how it reads to a serious buyer.</p>
+  </section>
+  <footer class="wrap muted"><span>PIXEL SILO</span><span>Cambridgeshire and London</span></footer>
+</div>
+
+<!-- ═════════ B ═════════ -->
+<div class="dir b" id="b">
+  <div class="wrap">
+    <nav><span class="logo">PIXEL SILO</span><span class="links"><a>Work</a><a>Studio</a><a>Adapt</a><a>Enquiries</a></span></nav>
+    <div class="hero">
+      <h1>Perception, <em>engineered.</em></h1>
+      <p class="sub">Brand, web and imagery for firms whose clients check them before they call.</p>
+    </div>
+  </div>
+  <div class="plate"><div class="form"></div><span class="label">Stand-in for the rendered form · scroll to look closer</span></div>
+
+  <section class="wrap">
+    <div class="cond">
+      <div>
+        <p class="label muted">Built for</p>
+        <h2 style="margin-top:1.5rem">A situation, not a sector.</h2>
+      </div>
+      <ol>
+        <li><span class="label muted">01</span><div><h3>High consequence decisions</h3><p>Capital, property, contracts, reputations. Buyers start by looking for reasons to rule you out.</p></div></li>
+        <li><span class="label muted">02</span><div><h3>Extended sales cycles</h3><p>Months of consideration, and your website is present for all of it.</p></div></li>
+        <li><span class="label muted">03</span><div><h3>Quality that's hard to communicate</h3><p>Expertise rarely announces itself. Design is how it becomes legible.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="wrap line">
+    <p class="label muted">Selected work</p>
+    <div class="case">
+      <div class="pic"><img src="img/eschler.webp" alt=""></div>
+      <div class="meta">
+        <div><h3 class="serif" style="font-size:2rem">Eschler Asset Management</h3><p class="muted" style="margin-top:.5rem">Alternative investment platform</p></div>
+        <div><blockquote>“The site now explains us clearly to allocators and managers, which our old one never did.”</blockquote><cite>Theron de Ris CFA CAIA, Founder</cite></div>
+      </div>
+    </div>
+    <div class="index">
+      <a><span class="label muted">02</span><span class="name">Torre Search</span><span class="muted">Executive search for private capital</span><span>View</span></a>
+      <a><span class="label muted">03</span><span class="name">Crown Mayfair</span><span class="muted">London super prime property</span><span>View</span></a>
+    </div>
+  </section>
+
+  <section class="wrap line end">
+    <p class="label muted">Enquiries</p>
+    <h2 style="margin:1.5rem auto 0; max-width:46rem">The person you brief is the person who builds it.</h2>
+    <a class="mail">luke@pixelsilo.net</a>
+    <p class="muted" style="margin-top:1.5rem">Or send us your site and we'll show you how it reads to a serious buyer.</p>
+  </section>
+  <footer class="wrap muted"><span>PIXEL SILO</span><span>Cambridgeshire and London</span></footer>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.switch button');
+  function show(id) {
+    document.querySelectorAll('.dir').forEach(d => d.classList.toggle('is-on', d.id === id));
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === id));
+    scrollTo(0, 0);
+  }
+  buttons.forEach(b => b.addEventListener('click', () => show(b.dataset.dir)));
+  if (location.hash === '#b') show('b');
+</script>
+</body>
+</html>

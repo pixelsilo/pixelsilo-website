@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: heading entrances (local prototype)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #111113; --paper: #f2f1ee; --grey: #6b6b70; --orange: #ff5b1f; --line: #0000002b; --margin: 2rem; --gutter: 2rem;
+    --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; --ease: cubic-bezier(.2,.7,.1,1); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b0b0c; color: var(--ink); font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  .num, .label { font-family: var(--mono); font-size: .6875rem; letter-spacing: .06em; color: var(--grey); text-transform: uppercase; }
+
+  .panel { position: relative; min-height: 82vh; background: var(--paper); display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); padding: 6rem var(--margin) 4rem; align-content: center; margin-bottom: .5rem; overflow: hidden; }
+  .panel .meta { grid-column: 1; display: flex; flex-direction: column; gap: .75rem; align-items: flex-start; }
+  .panel .meta strong { font-weight: 400; font-size: 1.0625rem; letter-spacing: -.01em; color: var(--ink); text-transform: none; font-family: var(--sans); }
+  .panel .meta p { font-size: .875rem; color: #55555a; max-width: 15rem; }
+  .replay { margin-top: .75rem; font: inherit; font-size: .8125rem; background: var(--ink); color: var(--paper); border: 0; padding: .7rem 1rem; cursor: pointer; display: inline-flex; gap: .6rem; align-items: center; }
+  .replay::before { content: ""; width: .45rem; height: .45rem; background: var(--orange); }
+  .replay:hover { background: var(--orange); color: var(--ink); } .replay:hover::before { background: var(--ink); }
+
+  h1 { grid-column: 2 / 5; position: relative; font-weight: 300; font-size: clamp(2.25rem, 4.2vw, 5rem); line-height: 1.02; letter-spacing: -.045em; }
+  h1 .ln { display: block; position: relative; }
+  h1 .ln.heavy { font-weight: 480; }
+
+  /* A · baseline draw: a hairline runs out under each line, the words rise from behind it */
+  .a .ln { padding-bottom: .08em; }
+  .a .ln .clip { display: block; overflow: hidden; }
+  .a .ln .in { display: block; transform: translateY(110%); }
+  .a .ln::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink); transform: scaleX(0); transform-origin: left; }
+  .a.play .ln::after { animation: draw 1.6s var(--ease) calc(var(--i) * .14s) forwards; }
+  .a.play .ln .in { animation: up .9s var(--ease) calc(var(--i) * .14s + .35s) forwards; }
+  @keyframes draw { 0% { transform: scaleX(0); opacity: 1; } 45% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
+  @keyframes up { to { transform: none; } }
+
+  /* B · focus pull: blurred and loosely spaced, then it sharpens and tightens into place */
+  .b .ln { opacity: 0; filter: blur(14px); letter-spacing: .12em; }
+  .b.play .ln { animation: focus 1.5s var(--ease) calc(var(--i) * .12s) forwards; }
+  @keyframes focus { 60% { opacity: 1; } to { opacity: 1; filter: blur(0); letter-spacing: -.045em; } }
+
+  /* C · the work inside the words: the type is cut from a moving project film, then settles to ink */
+  .c h1 .ln { display: block; }
+  .c .film, .c .ink { display: block; }
+  .c .ink { position: absolute; inset: 0; opacity: 0; }
+  .c .film { color: transparent; -webkit-background-clip: text; background-clip: text; background-image: url("https://cdn.prod.website-files.com/6ae89a79ac149530e34a9c17/6aea2f85cea96e7bdff715ed_6aea288ff2c869b70b756299_eschler-01.webp"); background-size: 160% auto; background-position: 0% 50%; opacity: 0; }
+  .c.play .film { animation: film 3.8s var(--ease) forwards; }
+  .c.play .ink { animation: ink 1.2s ease 2.8s forwards; }
+  @keyframes film { 0% { opacity: 0; transform: translateY(.3em); background-position: 0% 50%; } 18% { opacity: 1; transform: none; } 100% { opacity: 1; background-position: 100% 50%; } }
+  @keyframes ink { to { opacity: 1; } }
+
+  /* D · light sweep: the lines rise, then a soft sheen passes across them like light on a polished surface */
+  .d .ln { opacity: 0; transform: translateY(.35em); }
+  .d.play .ln { animation: rise .9s var(--ease) calc(var(--i) * .1s) forwards; }
+  .d .ln .sheen { color: transparent; -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(105deg, var(--ink) 0 42%, #c9c8c4 48%, #ffffff 50%, #c9c8c4 52%, var(--ink) 58% 100%);
+    background-size: 300% 100%; background-position: 100% 0; }
+  .d.play .ln .sheen { animation: sheen 2.2s cubic-bezier(.45,0,.2,1) calc(.6s + var(--i) * .12s) forwards; }
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @keyframes sheen { to { background-position: 0% 0; } }
+
+  .note { color: #8a8a8e; padding: 2rem var(--margin) 3rem; font-size: .875rem; }
+
+  @media (max-width: 47.9375rem) { .panel { grid-template-columns: 1fr; row-gap: 2rem; } h1 { grid-column: 1; } }
+  @media (prefers-reduced-motion: reduce) { .panel * { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; } .c .film { display: none; } .c .ink { position: static; } }
+</style>
+</head>
+<body>
+
+<section class="panel a" data-i="a">
+  <div class="meta"><span class="num">A</span><strong>Baseline draw</strong><p>A hairline runs out under each line and the words rise from behind it. Drawn, precise, very calm.</p><button class="replay">Replay</button></div>
+  <h1><span class="ln" style="--i:0"><span class="clip"><span class="in">Brand, websites and imagery</span></span></span><span class="ln" style="--i:1"><span class="clip"><span class="in">for firms where first impressions</span></span></span><span class="ln heavy" style="--i:2"><span class="clip"><span class="in">carry real weight</span></span></span></h1>
+</section>
+
+<section class="panel b">
+  <div class="meta"><span class="num">B</span><strong>Focus pull</strong><p>Soft and loosely spaced, then it sharpens and tightens into place, like a lens finding focus.</p><button class="replay">Replay</button></div>
+  <h1><span class="ln" style="--i:0">Brand, websites and imagery</span><span class="ln" style="--i:1">for firms where first impressions</span><span class="ln heavy" style="--i:2">carry real weight</span></h1>
+</section>
+
+<section class="panel c">
+  <div class="meta"><span class="num">C</span><strong>The work inside the words</strong><p>The heading is cut out of a project image that drifts slowly, then settles to solid type. Shows the work before anyone scrolls.</p><button class="replay">Replay</button></div>
+  <h1><span class="ln" style="--i:0"><span class="film">Brand, websites and imagery</span><span class="ink">Brand, websites and imagery</span></span><span class="ln" style="--i:1;position:relative"><span class="film">for firms where first impressions</span><span class="ink">for firms where first impressions</span></span><span class="ln heavy" style="--i:2;position:relative"><span class="film">carry real weight</span><span class="ink">carry real weight</span></span></h1>
+</section>
+
+<section class="panel d">
+  <div class="meta"><span class="num">D</span><strong>Light sweep</strong><p>The lines rise, then a soft sheen passes across them once, like light moving over a polished surface.</p><button class="replay">Replay</button></div>
+  <h1><span class="ln" style="--i:0"><span class="sheen">Brand, websites and imagery</span></span><span class="ln" style="--i:1"><span class="sheen">for firms where first impressions</span></span><span class="ln heavy" style="--i:2"><span class="sheen">carry real weight</span></span></h1>
+</section>
+
+<p class="note">Each option plays when it scrolls into view. Replay runs it again.</p>
+
+<script>
+  const play = p => { p.classList.remove('play'); void p.offsetWidth; p.classList.add('play'); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !e.target.dataset.done) { e.target.dataset.done = 1; play(e.target); } }), { threshold: .5 });
+  document.querySelectorAll('.panel').forEach(p => { io.observe(p); p.querySelector('.replay').addEventListener('click', () => play(p)); });
+</script>
+</body>
+</html>

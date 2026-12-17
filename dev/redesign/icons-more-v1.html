@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: the rest of the homepage icons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0b0b0c; --paper: #f2f1ee; --line-d: #0000001f;
+    --margin: 2rem; --gutter: 2rem; --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: #111113; font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { padding: 2rem var(--margin); display: flex; justify-content: space-between; align-items: end; gap: 2rem; }
+  header h1 { font-weight: 370; font-size: 1.75rem; letter-spacing: -.03em; }
+  header p { color: #55555a; max-width: 46rem; margin-top: .5rem; }
+  button { font: inherit; font-size: .8125rem; border: 1px solid #111113; background: none; border-radius: 99rem; padding: .5rem 1.1rem; cursor: pointer; white-space: nowrap; }
+  button:hover { background: #111113; color: var(--paper); }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); row-gap: 3rem; padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b70; }
+  .num { font-family: var(--mono); font-size: .75rem; color: #6b6b70; }
+  section { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line-d); }
+  section > .label { display: block; padding-inline: var(--margin); margin-bottom: 1.5rem; }
+  .dark { background: var(--ink); color: var(--paper); border: 0; }
+  .dark .label, .dark .num { color: #8a8a8e; }
+  .cell .ic { width: 100%; max-width: 10rem; aspect-ratio: 1; margin: 1.25rem 0; }
+  .cell h3 { font-weight: 400; font-size: 1.125rem; letter-spacing: -.02em; }
+  .cell p { color: #55555a; font-size: .875rem; max-width: 19rem; margin-top: .3rem; }
+  .dark .cell .ic { max-width: 6rem; }
+  .ic { --k: #111113; --g: #b4b3ad; --o: #ff5b1f; --p: #ffc7a6; --y: #ffb040; --d: #cf3a06; --w: #ffffff; }
+  .dark .ic { --k: #f2f1ee; --g: #5a5a62; --w: #0b0b0c; }
+  /* each shape is its own layer, so the motion only moves finished pictures */
+  .ic { display: block; position: relative; }
+  .ic .L, .ic .W, .ic .B { position: absolute; inset: 0; will-change: transform, opacity; }
+  .ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .js .ic:not(.played) .L { opacity: 0; }
+  @media (max-width: 47.9375rem) { .grid4 { grid-template-columns: 1fr 1fr; } }
+</style>
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header>
+  <div>
+    <h1>The rest of the icons</h1>
+    <p>Twelve more in the same language as the hero: squares, turned squares and triangles, the same shading and the same motion. Each plays as it comes into view; hover one to play it again.</p>
+  </div>
+  <button id="replay" type="button">Replay all</button>
+</header>
+
+<section>
+  <span class="label">What we make</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="brand"></i><h3>Brand</h3><p>The orange pixel is stamped onto the black square, and its glow spreads out across it: the mark, settled first.</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="web"></i><h3>Websites and tools</h3><p>Three squares dealt out from one stack: the site, and the tools around it.</p></div>
+    <div class="cell"><span class="num">03</span><i data-ic="imagery"></i><h3>Imagery</h3><p>An orange square, face on, turns towards you and opens into a cube: the 3D work, made in-house.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Where we come in</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="outgrown"></i><h3>The site no longer looks like the business</h3><p>The business grows out of the corner past the small grey site.</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="judged"></i><h3>Investors will judge us on this site first</h3><p>The grey square starts on top of the orange one, then slides out and grows, the beam stretching after it like a telescope: read up close.</p></div>
+    <div class="cell"><span class="num">03</span><i data-ic="unbuilt"></i><h3>Something to sell before it exists</h3><p>A pale square, and the orange half that renders across it: shown before it's built.</p></div>
+    <div class="cell"><span class="num">04</span><i data-ic="still"></i><h3>The site launched, then stood still</h3><p>Two squares sit as one, still. Then the orange one tips forward and moves on.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Working with us</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="onePerson"></i><h3>One person, start to finish</h3><p>One band with a pointed end, drawn through the square from corner to corner: the same person from start to finish.</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="yourWay"></i><h3>Working the way you do</h3><p>The orange quarter arrives off to the top right, then slides down and in to complete the square: we fit in with you.</p></div>
+    <div class="cell"><span class="num">03</span><i data-ic="yours"></i><h3>Yours to keep</h3><p>Two halves close around the orange square: held, and yours.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Enquiries</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01</span><i data-ic="start"></i><h3>Start a project</h3><p>It starts with one small square in the corner, and each larger one opens out of it.</p></div>
+    <div class="cell"><span class="num">02</span><i data-ic="review"></i><h3>First-impressions review</h3><p>A turned square opens like an eye, and the orange point looks back.</p></div>
+  </div>
+</section>
+
+<section class="dark">
+  <span class="label">All twelve, on ink</span>
+  <div class="grid4">
+    <div class="cell"><i data-ic="brand"></i></div><div class="cell"><i data-ic="web"></i></div><div class="cell"><i data-ic="imagery"></i></div><div class="cell"><i data-ic="outgrown"></i></div>
+    <div class="cell"><i data-ic="judged"></i></div><div class="cell"><i data-ic="unbuilt"></i></div><div class="cell"><i data-ic="still"></i></div><div class="cell"><i data-ic="onePerson"></i></div>
+    <div class="cell"><i data-ic="yourWay"></i></div><div class="cell"><i data-ic="yours"></i></div><div class="cell"><i data-ic="start"></i></div><div class="cell"><i data-ic="review"></i></div>
+  </div>
+</section>
+
+<script>
+  const rect = (x, y, w, h = w) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const sq = (cx, cy, s, deg = 0) => {
+    const a = deg * Math.PI / 180, h = s / 2;
+    return [[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) =>
+      [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]);
+  };
+  const path = pts => 'M' + pts.map(p => p.map(n => +n.toFixed(2)).join(' ')).join('L') + 'Z';
+  const pct = pts => `polygon(${pts.map(([x, y]) => `${+(x / .48).toFixed(3)}% ${+(y / .48).toFixed(3)}%`).join(',')})`;
+  const at = (x, y) => `${+(x / .48).toFixed(2)}% ${+(y / .48).toFixed(2)}%`;   // a pivot point on the 48 grid
+
+  // a cube of side `a` at the centre, turned by `th` about the vertical and tipped by `ph` towards us, drawn flat
+  // (orthographic). At 0, 0 only its front shows: a plain square. Its three visible faces are returned as point lists.
+  const CUBE_A = 24.5, CUBE_TH = Math.PI / 4, CUBE_PH = Math.asin(Math.tan(Math.PI / 6));
+  const cube = (th, ph, a = CUBE_A) => {
+    const h = a / 2, c = Math.cos(th), sn = Math.sin(th), cp = Math.cos(ph), sp = Math.sin(ph);
+    const V = (x, y, z) => { const X = x * c + z * sn, Z = -x * sn + z * c; return [24 + X, 24 - (y * cp - Z * sp)]; };
+    return {
+      front: [V(-h, h, h), V(h, h, h), V(h, -h, h), V(-h, -h, h)],
+      left:  [V(-h, h, -h), V(-h, h, h), V(-h, -h, h), V(-h, -h, -h)],
+      top:   [V(-h, h, -h), V(h, h, -h), V(h, h, h), V(-h, h, h)],
+    };
+  };
+  const CUBE = cube(CUBE_TH, CUBE_PH);
+
+  // shape: id (what the timeline moves), d (points), base colour, blobs [x, y, r, colour] that melt in,
+  // o (pivot, default the centre), within + wid (clip to another shape: the overlap, moving with that shape)
+  const ICONS = {
+    brand: { label: 'Brand', shapes: [
+      { id: 'body',  d: rect(4, 4, 30), base: 'k', blobs: [[4, 4, 9, 'g']] },
+      // the glow the stamp leaves: its own layer, clipped to the black square, so it can spread out from the stamp
+      { id: 'glow',  d: rect(0, 0, 48), within: rect(4, 4, 30), wid: 'body', base: null, o: at(36, 36), blobs: [[33, 33, 15, 'o'], [30, 30, 8, 'y']] },
+      { id: 'stamp', d: rect(28, 28, 16), base: 'o', o: at(36, 36), blobs: [[28, 28, 6, 'y'], [44, 44, 7, 'd']] },
+    ] },
+    web: { label: 'Websites and tools', shapes: [
+      { id: 'a', d: rect(4, 4, 24),   base: 'g', blobs: [[28, 28, 8, 'p'], [4, 4, 8, 'w']] },
+      { id: 'b', d: rect(12, 12, 24), base: 'p', blobs: [[36, 36, 9, 'o'], [12, 12, 7, 'w']] },
+      { id: 'c', d: rect(20, 20, 24), base: 'o', blobs: [[20, 20, 8, 'y'], [44, 44, 10, 'd']] },
+    ] },
+    imagery: { label: 'Imagery', shapes: [
+      { id: 'left',  d: CUBE.left,  base: 'k', blobs: [[24, 44, 9, 'g'], [24, 24, 6, 'o']] },
+      { id: 'front', d: CUBE.front, base: 'o', blobs: [[41, 14, 9, 'y'], [24, 44, 9, 'd']] },
+      { id: 'top',   d: CUBE.top,   base: 'p', blobs: [[24, 4, 8, 'w'], [24, 24, 8, 'o']] },
+    ] },
+    outgrown: { label: 'The site no longer looks like the business', shapes: [
+      { id: 'site', d: rect(4, 28, 16),  base: 'g', blobs: [[4, 44, 8, 'w'], [20, 28, 6, 'p']] },
+      { id: 'grow', d: rect(12, 4, 32),  base: 'o', o: at(12, 36), blobs: [[44, 4, 12, 'y'], [44, 36, 10, 'd']] },
+      { id: 'grow', d: rect(12, 4, 32),  within: rect(4, 28, 16), wid: 'site', o: at(12, 36), base: 'p', blobs: [[12, 36, 6, 'o']] },
+    ] },
+    judged: { label: 'Investors will judge us on this site first', shapes: [
+      // the grey square starts on top of the orange one at the same size, then slides out and grows to full size;
+      // the beam joining them is redrawn every frame from the grey square's corners, so it stretches like a telescope
+      { id: 'beam',  d: [[4, 32], [20, 4], [44, 28], [16, 44]], base: 'p', blobs: [[10, 38, 10, 'o'], [32, 16, 10, 'w']] },
+      { id: 'small', d: rect(4, 32, 12), base: 'o', blobs: [[4, 32, 5, 'y'], [16, 44, 6, 'd']] },
+      { id: 'large', d: rect(20, 4, 24), base: 'g', o: at(20, 4), blobs: [[20, 28, 9, 'p'], [44, 4, 9, 'w']] },
+    ] },
+    unbuilt: { label: 'Something to sell before it exists', shapes: [
+      { id: 'ghost', d: rect(4, 4, 40), base: 'g', blobs: [[4, 4, 14, 'w'], [44, 44, 9, 'w'], [24, 24, 9, 'p']] },
+      { id: 'real',  d: [[44, 4], [44, 44], [4, 44]], base: 'o', o: at(44, 44), blobs: [[44, 44, 12, 'd'], [26, 28, 9, 'y']] },
+    ] },
+    still: { label: 'The site launched, then stood still', shapes: [
+      { id: 'rest', d: rect(6, 18, 24), base: 'g', blobs: [[6, 42, 9, 'w'], [30, 18, 7, 'p']] },
+      { id: 'go',   d: sq(27, 21, 24, 18), base: 'o', o: at(27, 21), blobs: [[27, 5, 8, 'y'], [42, 32, 9, 'd']] },
+      { id: 'go',   d: sq(27, 21, 24, 18), within: rect(6, 18, 24), wid: 'rest', o: at(27, 21), base: 'p', blobs: [[22, 30, 7, 'o']] },
+    ] },
+    onePerson: { label: 'One person, start to finish', shapes: [
+      { id: 'field', d: rect(4, 4, 40), base: 'p', blobs: [[4, 4, 12, 'w'], [44, 44, 10, 'w']] },
+      // a long band whose leading end is cut square to the box (a flat top and a flat right side meeting in a 90° point),
+      // so it travels in with the same pointed end it has at rest, where its point sits in the top-right corner
+      { id: 'band',  d: [[-40, 80], [36, 4], [44, 4], [44, 12], [-32, 88]], within: rect(4, 4, 40), wid: 'field', base: 'o', blobs: [[4, 44, 9, 'y'], [44, 4, 10, 'd']] },
+    ] },
+    yourWay: { label: 'Working the way you do', shapes: [
+      // the orange square is exactly the top-right quarter, no gap: one square again
+      { id: 'you', d: [[4, 4], [24, 4], [24, 24], [44, 24], [44, 44], [4, 44]], base: 'k', blobs: [[24, 24, 10, 'o'], [4, 44, 9, 'g']] },
+      { id: 'us',  d: rect(24, 4, 20), base: 'o', blobs: [[24, 4, 8, 'y'], [44, 24, 9, 'd']] },
+    ] },
+    yours: { label: 'Yours to keep', shapes: [
+      { id: 'a',    d: [[3, 3], [43, 3], [3, 43]], base: 'k', blobs: [[22, 22, 10, 'o'], [3, 3, 9, 'g']] },
+      { id: 'b',    d: [[45, 5], [45, 45], [5, 45]], base: 'g', blobs: [[26, 26, 10, 'p'], [45, 45, 10, 'w']] },
+      { id: 'core', d: rect(17, 17, 14), base: 'o', blobs: [[17, 17, 5, 'y'], [31, 31, 6, 'd']] },
+    ] },
+    start: { label: 'Start a project', shapes: [
+      { id: 'large', d: rect(4, 4, 40),   base: 'g', o: at(4, 44), blobs: [[44, 4, 12, 'w'], [30, 18, 8, 'p']] },
+      { id: 'mid',   d: rect(4, 18, 26),  base: 'p', o: at(4, 44), blobs: [[30, 18, 8, 'o'], [4, 18, 6, 'w']] },
+      { id: 'seed',  d: rect(4, 32, 12),  base: 'o', o: at(4, 44), blobs: [[16, 32, 5, 'y'], [4, 44, 5, 'd']] },
+    ] },
+    review: { label: 'First-impressions review', shapes: [
+      { id: 'lens',  d: [[4, 24], [24, 7], [44, 24], [24, 41]], base: 'p', blobs: [[4, 24, 8, 'w'], [44, 24, 9, 'o']] },
+      { id: 'pupil', d: sq(24, 24, 17, 45), base: 'o', blobs: [[24, 14, 6, 'y'], [24, 34, 7, 'd']] },
+      { id: 'dot',   d: sq(24, 24, 5, 45),  base: 'k', blobs: [] },
+    ] },
+  };
+
+  let uid = 0;
+  const svg = (d, inner) => { const id = `c${uid++}`;
+    return `<svg viewBox="0 0 48 48" aria-hidden="true"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g></svg>`; };
+  const build = key => {
+    const { label, shapes } = ICONS[key];
+    const body = shapes.map(s => {
+      const d = path(s.d);
+      const blobs = s.blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--${c})" filter="url(#melt)"/>`).join('');
+      const layer = `<div class="L" data-s="${s.id}"${s.o ? ` style="transform-origin:${s.o}"` : ''}>${s.base ? svg(d, `<path d="${d}" style="fill:var(--${s.base})"/>`) : ''}<div class="B">${svg(d, blobs)}</div></div>`;
+      return s.within ? `<div class="W" data-w="${s.wid}" style="clip-path:${pct(s.within)}">${layer}</div>` : layer;
+    }).join('');
+    return `<span class="ic" data-key="${key}" role="img" aria-label="${label}">${body}</span>`;
+  };
+  document.querySelectorAll('[data-ic]').forEach(i => { i.outerHTML = build(i.dataset.ic); });
+
+  // ---- motion: the same vocabulary as the hero ----
+  const EASE = 'cubic-bezier(.22, 1, .36, 1)';   // arrivals: a long, gentle settle
+  const GLIDE = 'cubic-bezier(.65, 0, .35, 1)';  // moves between two held states
+  const move = (els, from, dur, delay) => [...els].flatMap(el => [
+    el.animate([{ transform: from }, { transform: 'none' }], { duration: dur, delay, easing: EASE, fill: 'both' }),
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur * .4, delay, easing: 'ease-out', fill: 'both' }),
+  ]);
+  // arrive at `from[1]`, hold until `hold` of the way through, then glide home
+  const held = (els, from, hold, dur, delay) => [...els].flatMap(el => [
+    el.animate([{ transform: from[0], easing: EASE }, { transform: from[1], offset: hold, easing: GLIDE }, { transform: 'none' }], { duration: dur, delay, fill: 'both' }),
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 650, delay, easing: 'ease-out', fill: 'both' }),
+  ]);
+  // cubic-bezier as a function, for motion driven frame by frame
+  const bezier = (x1, y1, x2, y2) => {
+    const at = (a, b, t) => ((1 - 3 * b + 3 * a) * t + (3 * b - 6 * a)) * t * t + 3 * a * t;
+    return x => { let lo = 0, hi = 1, t = x;
+      for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (at(x1, x2, t) < x) lo = t; else hi = t; }
+      return at(y1, y2, t); };
+  };
+  const extend = bezier(.6, 0, .2, 1);   // slow to leave the orange square, then a long smooth reach and settle
+  // the grey square travels from over the orange one (4,32, size 12) to its place (20,4, size 24); the beam is the
+  // shape joining the two squares, rebuilt from the grey square's corners on every frame. A paused WAAPI animation
+  // acts as the clock, so replay, cancel and pausing all work as they do for the other icons.
+  const telescope = (large, beam, dur, delay) => {
+    const clock = beam.animate([{ opacity: 1 }, { opacity: 1 }], { duration: dur, delay, fill: 'both' });
+    const paths = beam.querySelectorAll('path');
+    const draw = () => {
+      const p = clock.effect.getComputedTiming().progress ?? 0, e = extend(p);
+      const x = 4 + 16 * e, y = 32 - 28 * e, sz = 12 + 12 * e;
+      const d = path([[4, 32], [x, y], [x + sz, y + sz], [16, 44]]);
+      paths.forEach(el => el.setAttribute('d', d));
+      large.style.transform = `translate(${(x - 20) / .48}%, ${(y - 4) / .48}%) scale(${sz / 24})`;
+      large.style.opacity = Math.min(1, p * 8);
+      if (clock.playState !== 'idle' && clock.playState !== 'finished') requestAnimationFrame(draw);
+    };
+    draw();
+    return [clock];
+  };
+  const turnCube = (faces, dur, delay) => {
+    const clock = faces.front.animate([{ opacity: 1 }, { opacity: 1 }], { duration: dur, delay, fill: 'both' });
+    const paths = Object.fromEntries(Object.entries(faces).map(([k, el]) => [k, el.querySelectorAll('path')]));
+    const draw = () => {
+      const e = extend(clock.effect.getComputedTiming().progress ?? 0);
+      const f = cube(CUBE_TH * e, CUBE_PH * e);
+      for (const k in paths) { const d = path(f[k]); paths[k].forEach(el => el.setAttribute('d', d)); }
+      if (clock.playState !== 'idle' && clock.playState !== 'finished') requestAnimationFrame(draw);
+    };
+    draw();
+    return [clock];
+  };
+  const shade = (els, delay) => [...els].map(el => el.querySelector('.B').animate(
+    [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay, easing: 'ease-in-out', fill: 'both' }));
+
+  const T = {
+    // the pixel drops in from above the page, hits, squashes slightly and settles; the glow then spreads out from it
+    brand: q => [move([...q('body'), ...q('body', 'w')], 'scale(.9)', 1500, 0),
+                 [...q('stamp')].map(el => el.animate([
+                   { transform: 'scale(2.4)', opacity: 0, easing: 'cubic-bezier(.55, 0, 1, .45)' },
+                   { transform: 'scale(.88)', opacity: 1, offset: .42, easing: EASE },
+                   { transform: 'none', opacity: 1 },
+                 ], { duration: 1100, delay: 450, fill: 'both' })),
+                 move(q('glow'), 'scale(0)', 2200, 880),
+                 shade(q('body'), 300), shade(q('stamp'), 950), shade(q('glow'), 880)],
+    web: q => [move(q('a'), 'scale(.86)', 1600, 0),
+               held(q('b'), ['translate(-16.67%, -16.67%) scale(.9)', 'translate(-16.67%, -16.67%)'], .25, 2000, 150),
+               held(q('c'), ['translate(-33.33%, -33.33%) scale(.9)', 'translate(-33.33%, -33.33%)'], .25, 2300, 250),
+               shade(q('a'), 300), shade(q('b'), 800), shade(q('c'), 1100)],
+    // an orange square arrives face on, then the cube turns towards us: its side and top open out until it settles
+    imagery: q => [move([...q('front'), ...q('left'), ...q('top')], 'scale(.8)', 900, 0),
+                   turnCube({ front: q('front')[0], left: q('left')[0], top: q('top')[0] }, 2100, 500),
+                   shade(q('front'), 1900), shade(q('left'), 1900), shade(q('top'), 2000)],
+    outgrown: q => [move([...q('site'), ...q('site', 'w')], 'scale(.8)', 1500, 0), move(q('grow'), 'scale(.35)', 2200, 350),
+                    shade(q('site'), 250), shade(q('grow'), 900)],
+    judged: q => [move(q('small'), 'scale(.5)', 1400, 0), telescope(q('large')[0], q('beam')[0], 2300, 450),
+                  shade(q('small'), 250), shade(q('beam'), 900), shade(q('large'), 1100)],
+    unbuilt: q => [move(q('ghost'), 'scale(.9)', 1700, 0), move(q('real'), 'scale(0)', 2100, 450),
+                   shade(q('ghost'), 250), shade(q('real'), 1000)],
+    still: q => [move([...q('rest'), ...q('rest', 'w')], 'scale(.86)', 1600, 0),
+                 held(q('go'), ['translate(-18.75%, 18.75%) rotate(-18deg) scale(.86)', 'translate(-18.75%, 18.75%) rotate(-18deg)'], .4, 2600, 0),
+                 shade(q('rest'), 300), shade(q('go'), 1300)],
+    onePerson: q => [move([...q('field'), ...q('field', 'w')], 'scale(.88)', 1700, 0),
+                     [...q('band')].map(el => el.animate([{ transform: 'translate(-83.33%, 83.33%)' }, { transform: 'none' }],
+                       { duration: 2700, delay: 300, easing: EASE, fill: 'both' })),
+                     shade(q('field'), 250), shade(q('band'), 900)],
+    yourWay: q => [move(q('you'), 'scale(.86)', 1700, 0),
+                   held(q('us'), ['translate(25%, -25%) scale(.8)', 'translate(25%, -25%)'], .3, 2400, 200),
+                   shade(q('you'), 300), shade(q('us'), 1200)],
+    yours: q => [move(q('a'), 'translate(-22%, -22%)', 2000, 0), move(q('b'), 'translate(22%, 22%)', 2000, 0),
+                 move(q('core'), 'rotate(-90deg) scale(0)', 1800, 650),
+                 shade(q('a'), 400), shade(q('b'), 400), shade(q('core'), 1100)],
+    start: q => [move(q('seed'), 'scale(0)', 1500, 0), move(q('mid'), 'scale(0)', 1900, 280), move(q('large'), 'scale(0)', 2100, 520),
+                 shade(q('seed'), 300), shade(q('mid'), 700), shade(q('large'), 1000)],
+    review: q => [move(q('lens'), 'scaleY(0)', 1600, 0), move(q('pupil'), 'rotate(-90deg) scale(0)', 1800, 380),
+                  move(q('dot'), 'scale(0)', 1200, 900), shade(q('lens'), 300), shade(q('pupil'), 800)],
+  };
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const live = new WeakMap();
+  const play = (ic, onlyIfDone) => {
+    const prev = live.get(ic) || [];
+    if (onlyIfDone && prev.some(a => a.playState === 'running')) return;
+    prev.forEach(a => a.cancel());
+    ic.classList.add('played');
+    if (reduce) return;
+    const q = (id, attr = 's') => ic.querySelectorAll(`[data-${attr}="${id}"]`);
+    live.set(ic, T[ic.dataset.key](q).flat(2));
+  };
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const row = [...e.target.closest('.grid4').querySelectorAll('.ic')];
+    setTimeout(() => play(e.target), (row.indexOf(e.target) % 4) * 160);
+  }), { rootMargin: '0px 0px -10% 0px' });
+  document.querySelectorAll('.ic').forEach(ic => io.observe(ic));
+  document.querySelectorAll('.cell').forEach(c => c.addEventListener('mouseenter', () => play(c.querySelector('.ic'), true)));
+  document.getElementById('replay').addEventListener('click', () =>
+    document.querySelectorAll('.grid4').forEach(g => g.querySelectorAll('.ic').forEach((ic, i) => setTimeout(() => play(ic), (i % 4) * 160))));
+</script>
+</body>
+</html>

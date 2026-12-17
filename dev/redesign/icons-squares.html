@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: hero icons from squares</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #0b0b0c; --paper: #f2f1ee; --line-d: #0000001f;
+    --margin: 2rem; --gutter: 2rem; --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--paper); color: #111113; font: 400 .9375rem/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  header { padding: 2rem var(--margin); }
+  header h1 { font-weight: 370; font-size: 1.75rem; letter-spacing: -.03em; }
+  header p { color: #55555a; max-width: 46rem; margin-top: .5rem; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: var(--gutter); row-gap: 3rem; padding-inline: var(--margin); }
+  .label { font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; color: #6b6b70; }
+  .num { font-family: var(--mono); font-size: .75rem; color: #6b6b70; }
+  section { padding-block: 2.5rem 3.5rem; border-top: 1px solid var(--line-d); }
+  section > .label { display: block; padding-inline: var(--margin); margin-bottom: 1.5rem; }
+  .dark { background: var(--ink); color: var(--paper); border: 0; }
+  .dark .label, .dark .num { color: #8a8a8e; }
+  .cell .ic { width: 100%; max-width: 12rem; aspect-ratio: 1; display: block; margin: 1.25rem 0; }
+  .cell h3 { font-weight: 400; font-size: 1.125rem; letter-spacing: -.02em; }
+  .cell p { color: #55555a; font-size: .875rem; max-width: 19rem; margin-top: .3rem; }
+  .dark .cell p { color: #a3a3a8; }
+  .facts { border-top: 1px solid var(--line-d); }
+  .fact { padding: 1.75rem 1.5rem 0 0; }
+  .fact .ic { width: 3.5rem; height: 3.5rem; display: block; margin: 1.25rem 0; }
+  .fact strong { display: block; font-weight: 400; font-size: 1.25rem; letter-spacing: -.02em; margin-bottom: .5rem; }
+  .fact p { color: #55555a; font-size: .875rem; max-width: 16rem; }
+  .ic { --k: #111113; --g: #b4b3ad; --o: #ff5b1f; --p: #ffc7a6; --y: #ffb040; --d: #cf3a06; --w: #ffffff; overflow: visible; }
+  .dark .ic { --k: #f2f1ee; --g: #5a5a62; --w: #0b0b0c; }
+  @media (max-width: 47.9375rem) { .grid4 { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="melt" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="b" in2="n" scale="4.5" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</defs></svg>
+
+<header>
+  <h1>Hero icons: built from squares</h1>
+  <p>Squares of different sizes, overlapping, turned and cut into triangles, shaded the same way as before. Where two shapes overlap, the overlap takes its own colour. Two takes for each of the four points.</p>
+</header>
+
+<section>
+  <span class="label">Set A, in place</span>
+  <div class="grid4 facts">
+    <div class="fact"><span class="num">01</span><i data-ic="founderA"></i><strong>Founder-led</strong><p>You brief the person who designs and builds it.</p></div>
+    <div class="fact"><span class="num">02</span><i data-ic="launchA"></i><strong>Strategy to launch</strong><p>Brand, website and imagery, all in one studio.</p></div>
+    <div class="fact"><span class="num">03</span><i data-ic="aiA"></i><strong>AI-enabled</strong><p>Deeper research and faster rounds. The judgement stays with us.</p></div>
+    <div class="fact"><span class="num">04</span><i data-ic="afterA"></i><strong>After launch</strong><p>We keep working on the site with you, month by month.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Set B, in place</span>
+  <div class="grid4 facts">
+    <div class="fact"><span class="num">01</span><i data-ic="founderB"></i><strong>Founder-led</strong><p>You brief the person who designs and builds it.</p></div>
+    <div class="fact"><span class="num">02</span><i data-ic="launchB"></i><strong>Strategy to launch</strong><p>Brand, website and imagery, all in one studio.</p></div>
+    <div class="fact"><span class="num">03</span><i data-ic="aiB"></i><strong>AI-enabled</strong><p>Deeper research and faster rounds. The judgement stays with us.</p></div>
+    <div class="fact"><span class="num">04</span><i data-ic="afterB"></i><strong>After launch</strong><p>We keep working on the site with you, month by month.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">Large, on paper</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01A</span><i data-ic="founderA"></i><h3>Founder-led</h3><p>Two squares, the brief and the build. Where they overlap is the one person in both.</p></div>
+    <div class="cell"><span class="num">02A</span><i data-ic="launchA"></i><h3>Strategy to launch</h3><p>A square cut on the diagonal. The orange half lifts away: the plan, launched.</p></div>
+    <div class="cell"><span class="num">03A</span><i data-ic="aiA"></i><h3>AI-enabled</h3><p>A square and the same square turned 45°. Together they make the eight-point spark.</p></div>
+    <div class="cell"><span class="num">04A</span><i data-ic="afterA"></i><h3>After launch</h3><p>Three squares, each turned a little further: the site keeps being refined.</p></div>
+    <div class="cell"><span class="num">01B</span><i data-ic="founderB"></i><h3>Founder-led</h3><p>Square, diamond, square, nested. No layers between you and the centre.</p></div>
+    <div class="cell"><span class="num">02B</span><i data-ic="launchB"></i><h3>Strategy to launch</h3><p>The grey square is the plan; the orange triangle rises out of it to a point.</p></div>
+    <div class="cell"><span class="num">03B</span><i data-ic="aiB"></i><h3>AI-enabled</h3><p>A grid of pixels, growing from grey to orange: the output, built up square by square.</p></div>
+    <div class="cell"><span class="num">04B</span><i data-ic="afterB"></i><h3>After launch</h3><p>Three squares, each larger than the last: better each month.</p></div>
+  </div>
+</section>
+
+<section class="dark">
+  <span class="label">Large, on ink</span>
+  <div class="grid4">
+    <div class="cell"><span class="num">01A</span><i data-ic="founderA"></i></div>
+    <div class="cell"><span class="num">02A</span><i data-ic="launchA"></i></div>
+    <div class="cell"><span class="num">03A</span><i data-ic="aiA"></i></div>
+    <div class="cell"><span class="num">04A</span><i data-ic="afterA"></i></div>
+    <div class="cell"><span class="num">01B</span><i data-ic="founderB"></i></div>
+    <div class="cell"><span class="num">02B</span><i data-ic="launchB"></i></div>
+    <div class="cell"><span class="num">03B</span><i data-ic="aiB"></i></div>
+    <div class="cell"><span class="num">04B</span><i data-ic="afterB"></i></div>
+  </div>
+</section>
+
+<script>
+  const poly = pts => 'M' + pts.map(p => p.map(n => +n.toFixed(2)).join(' ')).join('L') + 'Z';
+  const rect = (x, y, w, h = w) => poly([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]);
+  // a square of side s centred on cx,cy, turned by deg
+  const sq = (cx, cy, s, deg = 0) => {
+    const a = deg * Math.PI / 180, h = s / 2;
+    return poly([[-h, -h], [h, -h], [h, h], [-h, h]].map(([x, y]) =>
+      [cx + x * Math.cos(a) - y * Math.sin(a), cy + x * Math.sin(a) + y * Math.cos(a)]));
+  };
+  const diamond = (cx, cy, r) => poly([[cx, cy - r], [cx + r, cy], [cx, cy + r], [cx - r, cy]]);
+
+  // shape: d, base colour, blobs [x, y, r, colour] that melt in, and optional `within` (clip to another shape: the overlap)
+  const ICONS = {
+    founderA: { label: 'Founder-led', shapes: [
+      { d: rect(4, 4, 26),   base: 'k', blobs: [[4, 4, 9, 'g'], [30, 30, 10, 'o']] },
+      { d: rect(18, 18, 26), base: 'p', blobs: [[44, 44, 10, 'w'], [18, 18, 10, 'o']] },
+      { d: rect(18, 18, 12), base: 'o', blobs: [[18, 18, 6, 'y'], [30, 30, 7, 'd']] },
+    ] },
+    launchA: { label: 'Strategy to launch', shapes: [
+      { d: poly([[4, 10], [4, 44], [38, 44]]),  base: 'g', blobs: [[4, 44, 12, 'w'], [20, 30, 9, 'p']] },
+      { d: poly([[10, 4], [44, 4], [44, 38]]),  base: 'o', blobs: [[44, 4, 12, 'd'], [26, 18, 9, 'y']] },
+    ] },
+    aiA: { label: 'AI-enabled', shapes: [
+      { d: sq(24, 24, 29),     base: 'k', blobs: [[10, 10, 9, 'g'], [38, 38, 9, 'g']] },
+      { d: diamond(24, 24, 20.5), base: 'o', blobs: [[24, 4, 8, 'y'], [44, 24, 8, 'd']] },
+      { d: diamond(24, 24, 20.5), within: sq(24, 24, 29), base: 'p', blobs: [[24, 24, 9, 'o'], [12, 30, 7, 'w']] },
+    ] },
+    afterA: { label: 'After launch', shapes: [
+      { d: sq(24, 24, 38, 0),  base: 'g', blobs: [[5, 5, 10, 'w'], [43, 43, 10, 'p']] },
+      { d: sq(24, 24, 28, 15), base: 'p', blobs: [[38, 36, 9, 'o'], [10, 12, 8, 'w']] },
+      { d: sq(24, 24, 17, 30), base: 'o', blobs: [[17, 17, 5, 'y'], [31, 31, 6, 'd']] },
+    ] },
+    founderB: { label: 'Founder-led', shapes: [
+      { d: rect(4, 4, 40),     base: 'g', blobs: [[4, 4, 12, 'w'], [44, 44, 12, 'p']] },
+      { d: diamond(24, 24, 20), base: 'k', blobs: [[24, 24, 11, 'o'], [4, 24, 7, 'g']] },
+      { d: rect(14, 14, 20),   base: 'o', blobs: [[14, 14, 7, 'y'], [34, 34, 8, 'd']] },
+    ] },
+    launchB: { label: 'Strategy to launch', shapes: [
+      { d: rect(4, 18, 26),    base: 'g', blobs: [[4, 44, 10, 'w'], [30, 18, 9, 'p']] },
+      { d: poly([[14, 44], [44, 44], [44, 4]]), base: 'o', blobs: [[44, 4, 10, 'y'], [44, 44, 10, 'd']] },
+      { d: poly([[14, 44], [44, 44], [44, 4]]), within: rect(4, 18, 26), base: 'd', blobs: [[30, 30, 8, 'o']] },
+    ] },
+    aiB: { label: 'AI-enabled', shapes: (() => {
+      const out = [];
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+        const t = r + c, s = 6 + t * 1.6, cx = 10 + c * 14, cy = 10 + r * 14;
+        const base = t < 2 ? 'g' : t < 3 ? 'p' : t < 4 ? 'o' : 'o';
+        const blobs = t >= 3 ? [[cx + s / 2, cy + s / 2, s * .55, 'd'], [cx - s / 2, cy - s / 2, s * .45, 'y']]
+                    : t === 2 ? [[cx + s / 2, cy + s / 2, s * .5, 'o']] : [[cx - s / 2, cy - s / 2, s * .5, 'w']];
+        out.push({ d: sq(cx, cy, s), base, blobs });
+      }
+      return out;
+    })() },
+    afterB: { label: 'After launch', shapes: [
+      { d: rect(18, 18, 26), base: 'o', blobs: [[44, 18, 11, 'y'], [44, 44, 10, 'd']] },
+      { d: rect(10, 26, 18), base: 'p', blobs: [[28, 26, 8, 'o']] },
+      { d: rect(4, 32, 12),  base: 'g', blobs: [[16, 32, 6, 'w']] },
+    ] },
+  };
+
+  let uid = 0;
+  const build = key => {
+    const { label, shapes } = ICONS[key];
+    const body = shapes.map(s => {
+      const id = `c${uid++}`;
+      const blobs = s.blobs.map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" style="fill:var(--${c})" filter="url(#melt)"/>`).join('');
+      let g = `<clipPath id="${id}"><path d="${s.d}"/></clipPath><g clip-path="url(#${id})"><path d="${s.d}" style="fill:var(--${s.base})"/>${blobs}</g>`;
+      if (s.within) { const w = `c${uid++}`; g = `<clipPath id="${w}"><path d="${s.within}"/></clipPath><g clip-path="url(#${w})">${g}</g>`; }
+      return g;
+    }).join('');
+    return `<svg class="ic" viewBox="0 0 48 48" role="img" aria-label="${label}">${body}</svg>`;
+  };
+  document.querySelectorAll('[data-ic]').forEach(i => { i.outerHTML = build(i.dataset.ic); });
+</script>
+</body>
+</html>

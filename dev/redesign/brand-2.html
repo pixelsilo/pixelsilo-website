@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PIXEL SILO: evolved brand style (draft 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0b0b0c; --ink-900: #111113; --paper: #f2f1ee; --grey-300: #cfcfd1; --grey-500: #8a8a8e;
+    --orange: #ff5b1f;
+    --bg: var(--ink); --fg: var(--paper); --muted: var(--grey-500); --line: #ffffff1f;
+    --sans: Geist, Arial, sans-serif; --mono: "Geist Mono", ui-monospace, monospace;
+    --display: clamp(4rem, 11.5vw, 14rem);
+    --heading: clamp(2.5rem, 5.6vw, 6.5rem);
+    --statement: clamp(1.75rem, 3.4vw, 4rem);
+    --title: 1.5rem; --body: 1.0625rem; --label: .75rem;
+    --margin: 2rem; --section: 11rem;
+    --ease: cubic-bezier(.2, .7, .2, 1); --slow: .9s;
+  }
+  .paper { --bg: var(--paper); --fg: #111113; --muted: #6b6b70; --line: #0000002b; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--ink); color: var(--paper); font: 400 var(--body)/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  section, header { background: var(--bg); color: var(--fg); padding-inline: var(--margin); position: relative; }
+  .muted { color: var(--muted); }
+  .label { font-size: var(--label); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); line-height: 1.3; }
+  .num { font-family: var(--mono); font-size: var(--label); letter-spacing: .04em; color: var(--muted); }
+  h1, h2, .statement { font-weight: 300; }
+  h1 { font-size: var(--display); line-height: .9; letter-spacing: -.055em; }
+  h2 { font-size: var(--heading); line-height: .98; letter-spacing: -.045em; }
+  h3 { font-weight: 400; font-size: var(--title); line-height: 1.2; letter-spacing: -.015em; }
+  .statement { font-size: var(--statement); line-height: 1.08; letter-spacing: -.035em; }
+  .cols { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cols > * { padding-right: 2rem; }
+  .rule-top { border-top: 1px solid var(--line); }
+
+  /* registration marks: a small cross where hairlines meet the page edge */
+  .reg::before, .reg::after { content: ""; position: absolute; top: -.3125rem; width: .625rem; height: .625rem;
+    background: linear-gradient(var(--fg), var(--fg)) center / 1px 100% no-repeat, linear-gradient(var(--fg), var(--fg)) center / 100% 1px no-repeat; opacity: .55; }
+  .reg::before { left: calc(var(--margin) - .3125rem); } .reg::after { right: calc(var(--margin) - .3125rem); }
+
+  /* the ruler: scroll position, drawn as a measurement */
+  .ruler { position: fixed; z-index: 5; right: .5rem; top: 50%; transform: translateY(-50%); height: 14rem; width: .75rem; mix-blend-mode: difference;
+    background: repeating-linear-gradient(to bottom, #fff 0 1px, transparent 1px .5rem); opacity: .7; }
+  .ruler i { position: absolute; right: 0; width: 1.25rem; height: 1px; background: var(--orange); top: 0; mix-blend-mode: normal; }
+
+  /* header + hero */
+  header { display: flex; justify-content: space-between; align-items: center; padding-block: 1.5rem; }
+  header svg { width: 4rem; }
+  .hero { min-height: calc(100vh - 5rem); display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+  .hero h1 { position: relative; z-index: 1; padding-bottom: 2.5rem; }
+  .hero .obj { position: absolute; right: 9vw; top: -1rem; height: 86%; aspect-ratio: 200 / 420; }
+  .hero .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); position: relative; z-index: 1; background: var(--bg); }
+  .hero .facts > div { padding: 1.25rem 2rem 2rem 0; }
+  .hero .facts > div + div { border-left: 1px solid var(--line); padding-left: 1.25rem; }
+  .hero .facts b { display: block; font-weight: 300; font-size: 2.75rem; letter-spacing: -.04em; line-height: 1.1; }
+
+  .chapter { padding-block: 1.25rem var(--section); }
+  .chapter > .head { display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: 6rem; }
+  .chapter > h2 { max-width: 18ch; margin-bottom: 5rem; }
+  .note { grid-column: 3 / 5; max-width: 34rem; }
+  .note p + p { margin-top: .75rem; }
+
+  /* the object */
+  .plates { display: grid; grid-template-columns: repeat(3, 1fr); margin-inline: calc(var(--margin) * -1); border-block: 1px solid var(--line); }
+  .plate { aspect-ratio: 4 / 5; position: relative; overflow: hidden; background: #080809; }
+  .plate + .plate { border-left: 1px solid var(--line); }
+  .plate .cap { position: absolute; left: 1.25rem; bottom: 1.25rem; display: flex; gap: 1.5rem; z-index: 2; }
+  .plate::after { content: ""; position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(transparent, #050506e6); z-index: 1; }
+  .plate svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(10, 1fr); gap: 1px; background: #050506; }
+  .tiles i { display: block; }
+  .tiles i.pick { outline: 1px solid var(--orange); outline-offset: -1px; position: relative; z-index: 1; }
+  .dim { position: absolute; font-family: var(--mono); font-size: .6875rem; letter-spacing: .04em; color: var(--orange); z-index: 2; }
+
+  /* measure */
+  .measure { display: grid; grid-template-columns: 1fr 1fr; margin-inline: calc(var(--margin) * -1); border-block: 1px solid var(--line); }
+  .measure > div { padding: 2rem var(--margin) 3rem; min-height: 20rem; position: relative; }
+  .measure > div + div { border-left: 1px solid var(--line); }
+  .dimline { position: relative; height: 1px; background: var(--fg); margin: 5rem 0 1rem; opacity: .8; }
+  .dimline::before, .dimline::after { content: ""; position: absolute; top: -.375rem; width: 1px; height: .75rem; background: var(--fg); }
+  .dimline::before { left: 0; } .dimline::after { right: 0; }
+  .dimline.is-orange { background: var(--orange); opacity: 1; }
+  .dimline.is-orange::before, .dimline.is-orange::after { background: var(--orange); }
+
+  /* type */
+  .lit span { color: color-mix(in srgb, var(--fg) 22%, transparent); transition: color .4s var(--ease); }
+  .lit span.on { color: var(--fg); }
+  .spec { display: grid; grid-template-columns: repeat(4, 1fr); align-items: baseline; padding-block: 2rem; border-top: 1px solid var(--line); }
+  .spec > :last-child { grid-column: 2 / 5; }
+
+  /* layout demo */
+  .bleed { margin-inline: calc(var(--margin) * -1); }
+  .bleed img { display: block; width: 100%; height: 34rem; object-fit: cover; filter: grayscale(.4) contrast(1.04); }
+  .row { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); padding-block: 1.5rem 3.5rem; }
+  .row h3 { grid-column: 2 / 3; } .row p { grid-column: 3 / 5; max-width: 34rem; }
+
+  .swatches { display: grid; grid-template-columns: 5fr 4fr 2fr 1fr; margin-inline: calc(var(--margin) * -1); border-block: 1px solid var(--line); }
+  .swatches > div { height: 16rem; padding: 1.25rem; display: flex; flex-direction: column; justify-content: flex-end; }
+
+  .reveal { opacity: 0; transform: translateY(1rem); transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease); }
+  .reveal.is-in { opacity: 1; transform: none; }
+  button.replay { font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--orange); padding: 0 0 .15rem; cursor: pointer; margin-top: 2rem; }
+  footer { padding: 2rem var(--margin) 5rem; display: flex; justify-content: space-between; border-top: 1px solid #ffffff1f; }
+  @media (prefers-reduced-motion: reduce) { .reveal, .lit span { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="body" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#131314"/><stop offset=".22" stop-color="#dcdad4"/><stop offset=".42" stop-color="#8e8d89"/>
+      <stop offset=".72" stop-color="#262628"/><stop offset="1" stop-color="#0a0a0b"/>
+    </linearGradient>
+    <radialGradient id="dome" cx=".3" cy=".35" r=".9">
+      <stop offset="0" stop-color="#f1efe9"/><stop offset=".35" stop-color="#9a9894"/><stop offset=".75" stop-color="#29292b"/><stop offset="1" stop-color="#0b0b0c"/>
+    </radialGradient>
+    <radialGradient id="floor" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+    <pattern id="tile" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M6 0H0V6" fill="none" stroke="#000" stroke-opacity=".55" stroke-width=".35"/></pattern>
+    <symbol id="silo" viewBox="0 0 200 420">
+      <ellipse cx="104" cy="392" rx="92" ry="14" fill="url(#floor)"/>
+      <path d="M40 104 C40 52 66 30 100 30 C134 30 160 52 160 104 Z" fill="url(#dome)"/>
+      <rect x="40" y="104" width="120" height="286" fill="url(#body)"/>
+      <rect x="40" y="103.6" width="120" height=".8" fill="#000" opacity=".5"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="ruler" aria-hidden="true"><i id="mark"></i></div>
+
+<header><svg viewBox="0 0 162 96" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M83.6192 72.066C83.6195 66.0019 86.0285 60.1862 90.3165 55.8983C94.6044 51.6103 100.42 49.2013 106.484 49.201C112.548 49.2013 118.364 51.6103 122.652 55.8983C126.94 60.1862 129.349 66.0019 129.349 72.066C129.349 78.1302 126.94 83.946 122.652 88.234C118.364 92.522 112.548 94.931 106.484 94.931C100.42 94.931 94.6042 92.522 90.3162 88.234C86.0282 83.946 83.6192 78.1302 83.6192 72.066ZM92.4252 72.066C92.4252 75.7947 93.9064 79.3706 96.543 82.0072C99.1795 84.6438 102.756 86.125 106.484 86.125C108.331 86.1251 110.159 85.7616 111.865 85.0551C113.57 84.3486 115.12 83.3131 116.426 82.0076C117.732 80.7021 118.767 79.1522 119.474 77.4464C120.181 75.7406 120.544 73.9123 120.544 72.066C120.544 68.3371 119.063 64.7608 116.426 62.1241C113.789 59.4873 110.213 58.006 106.484 58.006C104.638 58.0058 102.809 58.3695 101.103 59.0761C99.3973 59.7827 97.8473 60.8184 96.5416 62.1241C95.236 63.4299 94.2004 64.98 93.4939 66.686C92.7874 68.392 92.4239 70.2205 92.4242 72.067L92.4252 72.066ZM10.8352 94.059C8.7861 93.5471 6.85755 92.6375 5.15918 91.382C3.5832 90.1961 2.30285 88.6618 1.41818 86.899C0.474075 84.9375 -0.0108565 82.7868 0.000184388 80.61H8.64319C8.65075 81.6248 8.89701 82.6235 9.36206 83.5255C9.82712 84.4274 10.4979 85.2073 11.3202 85.802C13.3428 87.1652 15.7545 87.8322 18.1902 87.702C20.3588 87.8383 22.5149 87.2852 24.3502 86.122C25.0547 85.6133 25.6213 84.937 25.9986 84.1542C26.3759 83.3715 26.5521 82.507 26.5112 81.639C26.5198 81.0459 26.4212 80.4561 26.2202 79.898C25.9965 79.3393 25.6431 78.842 25.1892 78.447C24.5848 77.9281 23.898 77.5138 23.1572 77.221C22.0919 76.793 20.9914 76.4584 19.8682 76.221C17.2015 75.621 14.9549 75.0943 13.1282 74.641C11.4118 74.2286 9.73786 73.6565 8.12819 72.932C6.03353 72.0745 4.19903 70.6851 2.80618 68.901C1.50084 66.9752 0.855857 64.6778 0.968187 62.354C0.946541 60.5344 1.27482 58.7276 1.93518 57.032C2.5703 55.4322 3.57623 54.0061 4.87018 52.871C6.30142 51.6429 7.96903 50.721 9.77019 50.162C11.9946 49.4783 14.3135 49.152 16.6402 49.195C19.0875 49.1573 21.5254 49.5056 23.8642 50.227C25.8137 50.8286 27.623 51.8147 29.1852 53.127C30.6087 54.3537 31.7524 55.8715 32.5392 57.578C33.3496 59.3644 33.7989 61.2934 33.8612 63.254H25.3472C25.3132 62.3159 25.0833 61.3953 24.6722 60.5514C24.2611 59.7075 23.6779 58.959 22.9602 58.354C21.5835 57.28 19.5412 56.7427 16.8332 56.742C14.8353 56.6113 12.8421 57.0592 11.0922 58.032C10.4704 58.4314 9.96444 58.9871 9.62486 59.6434C9.28528 60.2997 9.12401 61.0338 9.15718 61.772C9.13423 62.4008 9.2595 63.0263 9.52284 63.5978C9.78619 64.1693 10.1802 64.6709 10.6732 65.062C12.2202 66.1123 13.965 66.8364 15.8012 67.19C18.2518 67.79 20.5852 68.3813 22.8012 68.964C24.7571 69.4548 26.6671 70.1129 28.5102 70.931C29.4326 71.3485 30.3173 71.845 31.1542 72.415C31.9745 72.9785 32.6939 73.6763 33.2822 74.479C33.9146 75.3592 34.3943 76.3395 34.7012 77.379C35.0665 78.658 35.2404 79.984 35.2172 81.314C35.2735 83.4155 34.8429 85.5015 33.9592 87.409C33.1397 89.0859 31.9219 90.5365 30.4122 91.634C28.7814 92.8004 26.9422 93.6435 24.9942 94.118C22.7472 94.6746 20.439 94.9454 18.1242 94.924C15.6674 94.9519 13.2174 94.6615 10.8352 94.06V94.059ZM53.4352 93.446V50.619H62.4012V85.638H83.6212V93.438L53.4352 93.446ZM39.0882 93.446V0.00198364H48.0532V93.447L39.0882 93.446ZM130.677 42.829V0.00198364H139.643V35.025H160.863V42.825L130.677 42.829ZM94.2992 42.829V0.00198364H125.776V7.48499H103.005V16.643H123.967V24.19H103.005V35.22H126.805V42.831L94.2992 42.829ZM79.2712 42.829L71.0792 28.123L62.4362 42.829H51.9872L65.8542 20.963L52.7612 0H63.3392L71.0792 13.868L78.8792 0H89.2672L76.2382 20.578L90.1672 42.831L79.2712 42.829ZM2.58019 42.829V0.00198364H21.4802C23.4245 -0.0288227 25.355 0.333094 27.1562 1.06601C28.7866 1.74474 30.2581 2.75511 31.4772 4.03299C32.6849 5.3081 33.6278 6.81008 34.2512 8.452C34.9062 10.1826 35.2345 12.0197 35.2192 13.87C35.2365 15.7101 34.9081 17.5371 34.2512 19.256C33.641 20.8567 32.6951 22.3083 31.4772 23.513C30.2377 24.7184 28.7682 25.6618 27.1562 26.287C25.3449 26.9778 23.4185 27.3172 21.4802 27.287H11.5472V42.832L2.58019 42.829ZM11.5462 19.996H20.0602C22.6402 19.996 24.5002 19.4047 25.6402 18.222C26.2165 17.6048 26.6643 16.8793 26.9577 16.0876C27.2511 15.2958 27.3842 14.4536 27.3492 13.61C27.3782 12.7913 27.2419 11.9751 26.9482 11.2104C26.6546 10.4456 26.2097 9.74788 25.6402 9.159C24.5002 7.99766 22.6402 7.41733 20.0602 7.418H11.5462V19.996Z" fill="currentColor"/><path d="M144.234 80.38V63.752H160.861V80.381L144.234 80.38Z" style="fill:var(--_theme---accent)"/></svg><span class="label">Brand style · Draft 2</span></header>
+
+<section class="hero">
+  <svg class="obj" viewBox="0 0 200 420" aria-hidden="true">
+    <use href="#silo"/>
+    <g stroke="#ff5b1f" stroke-width=".6"><path d="M178 30V390M174 30h8M174 390h8"/></g>
+    <text x="184" y="214" fill="#ff5b1f" font-family="Geist Mono, monospace" font-size="6" letter-spacing=".3">H 3.20</text>
+  </svg>
+  <h1>Perception,<br>engineered.</h1>
+  <div class="facts">
+    <div><b>5 years</b><span class="label">As a studio</span></div>
+    <div><b>15 years</b><span class="label">Agency-side before that</span></div>
+    <div><b>1 person</b><span class="label">Briefs, designs, builds, renders</span></div>
+    <div><b>6 weeks</b><span class="label">Typical project</span></div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="chapter rule-top reg">
+  <div class="head"><span class="num">01</span><span class="label">The object</span></div>
+  <h2>A silo, made of pixels. It only shows when you look closely.</h2>
+  <div class="plates">
+    <div class="plate"><svg viewBox="-60 -20 320 460" preserveAspectRatio="xMidYMid slice"><use href="#silo" width="200" height="420"/></svg><div class="cap"><span class="num">×1</span><span class="label">From a distance, a monolith</span></div></div>
+    <div class="plate"><svg viewBox="52 150 76 95" preserveAspectRatio="xMidYMid slice"><use href="#silo" width="200" height="420"/><rect x="40" y="104" width="120" height="286" fill="url(#tile)"/></svg><div class="cap"><span class="num">×12</span><span class="label">Closer, the surface has structure</span></div></div>
+    <div class="plate"><div class="tiles" id="tiles"></div><span class="dim" style="left:42%;top:36%">X 0412 · Y 0096</span><div class="cap"><span class="num">×200</span><span class="label">Closest, every unit is placed</span></div></div>
+  </div>
+  <div class="cols" style="margin-top:3rem">
+    <div class="note">
+      <p>This is the part nobody else has. Your name already describes a form: a silo, built from pixels. One rendered object, in stone or brushed metal, becomes the brand's image everywhere: the homepage intro, the Hello pages, proposals, LinkedIn.</p>
+      <p class="muted">It carries the argument without words. From far away it is simply solid. The closer a buyer looks, the more precision they find. The scroll intro is the camera moving through these three distances.</p>
+      <p class="muted">These are flat stand-ins. The real thing is a Redshift render.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="chapter rule-top reg">
+  <div class="head"><span class="num">02</span><span class="label">Measure</span></div>
+  <h2>Everything on the page looks measured, because it is.</h2>
+  <div class="measure">
+    <div><span class="label">Dimension lines</span><div class="dimline"></div><span class="num">1 280</span>
+      <div class="dimline is-orange" style="width:38%;margin-top:3rem"></div><span class="num" style="color:var(--orange)">486</span></div>
+    <div><span class="label">What replaces the brackets</span>
+      <p style="margin-top:5rem;max-width:30rem">Thin dimension lines, small crosses where rules meet the page edge, a ruler on the right that tracks how far you've scrolled, and figures in mono.</p>
+      <p class="muted" style="margin-top:.75rem;max-width:30rem">It's the language of a technical drawing, not of code. One of these marks per screen is orange. Everything else is grey or white.</p></div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="chapter rule-top reg">
+  <div class="head"><span class="num">03</span><span class="label">Type</span></div>
+  <p class="statement lit" id="lit" style="max-width:28ch">Buyers and customers take how a business presents itself as evidence of how it runs. So the work starts with what the business needs people to believe.</p>
+  <div style="margin-top:6rem">
+    <div class="spec"><span class="label">Display · Light</span><h2>A situation, not a sector.</h2></div>
+    <div class="spec"><span class="label">Statement · Light</span><p class="statement">The business is usually better than its website.</p></div>
+    <div class="spec"><span class="label">Title · Regular</span><h3>High consequence decisions</h3></div>
+    <div class="spec"><span class="label">Body · Regular</span><p style="max-width:34rem">Capital, property, contracts, reputations. Buyers start by looking for reasons to rule you out.</p></div>
+    <div class="spec"><span class="label">Figures · Mono</span><span class="num">01 / 03 · 2027 · 6 WEEKS · H 3.20</span></div>
+  </div>
+  <div class="cols" style="margin-top:3rem"><div class="note">
+    <p>Geist stays, but set light and very large, running the full width from the left margin. Draft 1 made headlines smaller; this makes them bigger and thinner, which reads as calm confidence.</p>
+    <p class="muted">Long statements light up word by word as you scroll, as above. It slows the reader down on the one sentence that matters.</p>
+  </div></div>
+</section>
+
+<!-- 04: on paper, to show the flip -->
+<section class="chapter paper reg">
+  <div class="head"><span class="num">04</span><span class="label">Layout</span></div>
+  <h2>Full width, flush left, and it changes from ink to paper.</h2>
+  <div class="bleed"><img src="img/eschler.webp" alt=""></div>
+  <div class="row" style="margin-top:3rem"><span class="num">A</span><h3>Edge to edge</h3><p>No centred column. Images and hairlines run the full width of the screen; text starts on a column line and is never centred.</p></div>
+  <div class="row"><span class="num">B</span><h3>Four columns</h3><p>Your existing grid. Labels in column one, titles in two, reading text across three and four.</p></div>
+  <div class="row"><span class="num">C</span><h3>Ink and paper</h3><p>Sections alternate between black and off-white, like this one. It gives a long page rhythm and makes each idea a separate room.</p></div>
+</section>
+
+<!-- 05 -->
+<section class="chapter rule-top reg">
+  <div class="head"><span class="num">05</span><span class="label">Colour</span></div>
+  <div class="swatches">
+    <div style="background:var(--ink)"><span>Ink</span><span class="num">#0B0B0C</span></div>
+    <div style="background:var(--paper);color:#111"><span>Paper</span><span class="num" style="color:#6b6b70">#F2F1EE</span></div>
+    <div style="background:var(--grey-500);color:#111"><span>Grey</span><span class="num" style="color:#222">#8A8A8E</span></div>
+    <div style="background:var(--orange);color:#111"><span class="num" style="color:#111">#FF5B1F</span></div>
+  </div>
+  <div class="cols" style="margin-top:3rem"><div class="note"><p>The same four colours, in roughly these proportions. Orange is the thinnest slice on purpose: one mark per screen.</p></div></div>
+</section>
+
+<!-- 06 -->
+<section class="chapter rule-top reg">
+  <div class="head"><span class="num">06</span><span class="label">Motion</span></div>
+  <div class="cols">
+    <div style="grid-column:1/3"><h2 class="reveal is-in" id="rv">Slow, short,<br>and it settles.</h2><button class="replay" id="rp">Play again</button></div>
+    <div class="note"><p>0.9 seconds, easing out. Fade plus a small rise.</p><p class="muted">Nothing bounces or slides in from the side. Three things respond to scroll: the intro camera, the lit statements and the ruler. With reduced motion on, all of it is still.</p></div>
+  </div>
+</section>
+
+<footer class="label"><span>PIXEL SILO</span><span>Draft for review</span></footer>
+
+<script>
+  // closest plate: a field of placed units, lit from upper left
+  const tiles = document.getElementById('tiles');
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let y = 0; y < 13; y++) for (let x = 0; x < 10; x++) {
+    const light = Math.max(0, 1 - Math.hypot(x - 2.5, y - 3) / 11);
+    const v = Math.round(18 + light * 150 + (rnd() - .5) * 26);
+    const i = document.createElement('i');
+    i.style.background = `rgb(${v},${v},${Math.max(0, v - 3)})`;
+    i.style.aspectRatio = '1';
+    if (x === 4 && y === 5) i.className = 'pick';
+    tiles.appendChild(i);
+  }
+  // lit statement
+  const lit = document.getElementById('lit');
+  lit.innerHTML = lit.textContent.trim().split(/\s+/).map(w => `<span>${w}</span>`).join(' ');
+  const words = [...lit.children];
+  const mark = document.getElementById('mark');
+  function onScroll() {
+    const r = lit.getBoundingClientRect(), vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * .85 - r.top) / (vh * .5 + r.height)));
+    words.forEach((w, i) => w.classList.toggle('on', i < Math.ceil(p * words.length)));
+    const max = document.documentElement.scrollHeight - vh;
+    mark.style.top = (max > 0 ? scrollY / max : 0) * 100 + '%';
+  }
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  const rv = document.getElementById('rv');
+  document.getElementById('rp').addEventListener('click', () => {
+    rv.classList.remove('is-in');
+    requestAnimationFrame(() => requestAnimationFrame(() => rv.classList.add('is-in')));
+  });
+</script>
+</body>
+</html>
